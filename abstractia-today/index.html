@@ -63,7 +63,8 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 .work-label{font-family:var(--fm);font-size:24px;font-weight:700;letter-spacing:0.06em;color:#fff;text-transform:uppercase;background:rgba(4,4,7,0.92);border-left:6px solid var(--mag);padding:10px 16px}
 .work-title{font-family:var(--fd);font-size:clamp(52px,8vw,104px);letter-spacing:0.03em;line-height:0.9}
 .work-sub{font-family:var(--fb);font-size:24px;font-weight:400;color:var(--mut);line-height:1.45;max-width:760px}
-.hud-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.hud-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;pointer-events:auto}
+.hud-actions a,.hud-actions button,.nav-arrows,.nav-arrows *{pointer-events:auto}
 .collect-btn{font-family:var(--fm);font-size:24px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:16px 30px;background:var(--mag);color:#fff;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:transform 0.16s,box-shadow 0.2s;line-height:1}
 .collect-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(255,45,120,0.45)}
 .link-btn,.save-btn{font-family:var(--fm);font-size:24px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding:16px 24px;background:rgba(4,4,7,0.7);color:var(--txt);border:2px solid var(--bdr);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:border-color 0.2s,color 0.2s,background 0.2s;line-height:1}
