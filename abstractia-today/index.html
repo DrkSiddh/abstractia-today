@@ -81,7 +81,8 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 .day-counter{font-family:var(--fday);font-size:26px;letter-spacing:0.04em;color:var(--txt);text-align:center;min-width:130px;pointer-events:auto;background:rgba(255,255,255,0.07);border:2px solid var(--bdr);padding:14px 10px;line-height:1}
 
 /* ============ 3D ARCHIVE WALL ============ */
-#wall{position:fixed;inset:0;z-index:10;display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#131322 0%,#040407 72%);cursor:grab;touch-action:none}
+#wall{position:fixed;inset:0;z-index:10;display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#131322 0%,#040407 72%);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#wall *{-webkit-user-drag:none}
 #wall.active{display:block}
 #wall.dragging{cursor:grabbing}
 #wall-cam{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 44%}
@@ -206,6 +207,15 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
   .sheet-box{padding:26px 18px}
   .modal-box{padding:26px 20px}
   #receipt{bottom:120px}
+  /* the Timeline's caption shrinks to one band on a phone so the works above it can be reached */
+  #wall-hud{padding:12px 14px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .wh-meta,.wh-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wh-meta{margin-bottom:6px}
+  .wh-title{font-size:40px;margin-bottom:10px}
+  .wh-row{flex-wrap:nowrap;gap:8px}
+  .wh-row .wh-lbl,.wh-row .wh-back{display:none}
+  .wh-row .collect-btn{flex:1;justify-content:center;padding:16px 12px}
+  .wh-row .save-btn{padding:16px 18px}
 }
 </style>
 </head>
@@ -228,10 +238,10 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
   <div class="wh-meta" id="whMeta">The living archive</div>
   <div class="wh-title" id="whTitle">&mdash;</div>
   <div class="wh-row">
-    <button class="collect-btn" onclick="enterFocused()">Enter this work &rarr;</button>
-    <button class="link-btn" onclick="setMode('stage')">Back to today</button>
-    <button class="save-btn" id="wallSaveBtn" onclick="toggleBookmark(wallFocusNumber())"><span>&#9825;</span> Save</button>
-    <button class="save-btn" onclick="downloadBrochure(wallFocusNumber())"><span>&#8615;</span> Brochure</button>
+    <button class="collect-btn" onclick="enterFocused()">Enter&nbsp;<span class="wh-lbl">this work&nbsp;</span>&rarr;</button>
+    <button class="link-btn wh-back" onclick="setMode('stage')">Back to today</button>
+    <button class="save-btn" id="wallSaveBtn" onclick="toggleBookmark(wallFocusNumber())" aria-label="Save"><span>&#9825;</span><span class="wh-lbl"> Save</span></button>
+    <button class="save-btn" onclick="downloadBrochure(wallFocusNumber())" aria-label="Brochure"><span>&#8615;</span><span class="wh-lbl"> Brochure</span></button>
   </div>
 </div>
 
@@ -655,13 +665,6 @@ function buildWall(){
         '</div>'+
       '</div>'+
       '<div class="tile-hit"></div>';
-    el.addEventListener('click',function(ev){
-      ev.stopPropagation();
-      if(wallMoved>8)return;   // that was a drag, not a click
-      const myIdx=tiles.findIndex(function(x){return x.el===el;});
-      if(myIdx===wallFocusIdx){ enterFocused(); }
-      else { focusTile(myIdx,true); }
-    });
     world.appendChild(el);
     tiles.push({el:el,work:w,col:col,row:row,live:null});
   });
@@ -797,8 +800,8 @@ function wallFocusNumber(){
 function updateWallSaveBtn(){
   const b=document.getElementById('wallSaveBtn');
   if(!b)return;
-  if(isBookmarked(wallFocusNumber())){b.classList.add('saved');b.innerHTML='<span>&#9829;</span> Saved';}
-  else{b.classList.remove('saved');b.innerHTML='<span>&#9825;</span> Save';}
+  if(isBookmarked(wallFocusNumber())){b.classList.add('saved');b.innerHTML='<span>&#9829;</span><span class="wh-lbl"> Saved</span>';}
+  else{b.classList.remove('saved');b.innerHTML='<span>&#9825;</span><span class="wh-lbl"> Save</span>';}
 }
 function enterFocused(){
   if(wallFocusIdx<0)return;
@@ -913,22 +916,40 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
 /* ---------- WALL INPUT: drag, wheel, touch, keys ---------- */
 (function(){
   const wall=document.getElementById('wall');
-  let dragging=false,lastY=0,lastX=0;
+  // One finger or mouse at a time. A press that travels less than the slop is a tap and picks
+  // the work it landed on; past the slop it turns into a drag and the wall follows. The slop is
+  // measured from where the press began, not summed along the way, and fingers get more of it
+  // than a mouse: a real fingertip wobbles a few pixels on every tap, and that wobble used to
+  // count as a drag, which threw the tap away and handed the light back to the middle work.
+  let press=null;
+  let lastTap=null;   // a second tap on the same spot straight after the first enters the work
+  function slop(type){return type==='mouse'?10:16;}
+  function tileIndex(el){
+    const t=el&&el.closest?el.closest('.tile'):null;
+    return t?tiles.findIndex(function(x){return x.el===t;}):-1;
+  }
   function down(e){
-    if(mode!=='wall')return;
-    dragging=true;wallMoved=0;
-    wall.classList.add('dragging');
-    lastY=(e.touches?e.touches[0].clientY:e.clientY);
-    lastX=(e.touches?e.touches[0].clientX:e.clientX);
+    if(mode!=='wall'||press)return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    press={id:e.pointerId,type:e.pointerType,x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,drag:false,tile:tileIndex(e.target)};
+    wallMoved=0;
+    try{wall.setPointerCapture(e.pointerId);}catch(_){}
   }
   function move(e){
-    if(!dragging||mode!=='wall')return;
-    const y=(e.touches?e.touches[0].clientY:e.clientY);
-    const x=(e.touches?e.touches[0].clientX:e.clientX);
-    const dy=y-lastY, dx=x-lastX;
+    if(!press||e.pointerId!==press.id||mode!=='wall')return;
+    const x=e.clientX,y=e.clientY;
+    if(!press.drag){
+      if(Math.hypot(x-press.x,y-press.y)<=slop(press.type))return;   // still a tap
+      press.drag=true;
+      wallPinned=false;     // dragging hands the light back to whatever reaches the centre
+      wall.classList.add('dragging');
+      hideHint();
+      press.lastX=x;press.lastY=y;
+      return;
+    }
+    const dy=y-press.lastY, dx=x-press.lastX;
+    press.lastX=x;press.lastY=y;
     wallMoved+=Math.abs(dy)+Math.abs(dx);
-    lastY=y;lastX=x;
-    if(wallMoved>8)wallPinned=false;     // dragging hands the light back to whatever reaches the centre
     const b=wallBounds();
     wallY=Math.max(b.min,Math.min(b.max,wallY-dy*1.15));
     wallX=Math.max(b.minX,Math.min(b.maxX,wallX-dx*1.15));
@@ -936,18 +957,42 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
     layoutWall(true);
     if(e.cancelable)e.preventDefault();
   }
-  function up(){
-    if(!dragging)return;
-    dragging=false;wall.classList.remove('dragging');
-    hideHint();
-    layoutWall(false);
+  function up(e){
+    if(!press||e.pointerId!==press.id)return;
+    const p=press;press=null;
+    wall.classList.remove('dragging');
+    if(p.drag){layoutWall(false);return;}
+    if(mode!=='wall')return;
+    // the work the press landed on, even if the wall was still gliding underneath it
+    let idx=p.tile>=0&&tiles[p.tile]?p.tile:tileIndex(document.elementFromPoint(e.clientX,e.clientY));
+    tap(idx,e.clientX,e.clientY);
   }
-  wall.addEventListener('mousedown',down);
-  window.addEventListener('mousemove',move);
-  window.addEventListener('mouseup',up);
-  wall.addEventListener('touchstart',down,{passive:true});
-  wall.addEventListener('touchmove',move,{passive:false});
-  wall.addEventListener('touchend',up);
+  function tap(idx,x,y){
+    const now=Date.now(), prev=lastTap;
+    lastTap={t:now,x:x,y:y,idx:idx};
+    if(prev&&prev.idx>=0&&now-prev.t<450&&Math.hypot(x-prev.x,y-prev.y)<44){
+      // double tap: play the work picked by the first tap, wherever the glide has taken it
+      lastTap=null;
+      if(prev.idx!==wallFocusIdx)focusTile(prev.idx,false);
+      enterFocused();
+      return;
+    }
+    if(idx<0)return;                                   // empty wall: nothing happens
+    if(idx===wallFocusIdx){lastTap=null;enterFocused();return;}   // the lit work: play it
+    focusTile(idx,true);                               // any other work: bring it in and light it
+  }
+  function cancel(e){
+    if(!press||e.pointerId!==press.id)return;
+    press=null;wall.classList.remove('dragging');layoutWall(false);
+  }
+  wall.addEventListener('pointerdown',down);
+  wall.addEventListener('pointermove',move);
+  wall.addEventListener('pointerup',up);
+  wall.addEventListener('pointercancel',cancel);
+  // no text selection or native drag on the wall: either one makes the browser cancel the press mid-drag
+  wall.addEventListener('mousedown',function(e){e.preventDefault();});
+  wall.addEventListener('dragstart',function(e){e.preventDefault();});
+  wall.addEventListener('lostpointercapture',cancel);
   wall.addEventListener('wheel',function(e){
     if(mode!=='wall')return;
     // a trackpad swipe sideways (or shift + wheel) travels along the row
