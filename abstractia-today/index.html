@@ -190,12 +190,6 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 #receipt.warn .receipt-check{background:var(--gold);color:var(--void)}
 
 /* ============ WRONG-FILE FLAG ============ */
-#wrongfile{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:30px;text-align:center}
-#wrongfile.show{display:flex}
-.wf-box{max-width:700px;border:3px solid var(--mag);background:rgba(255,45,120,0.1);padding:34px 30px}
-.wf-title{font-family:var(--fd);font-size:clamp(44px,7vw,64px);letter-spacing:0.03em;color:var(--mag);margin-bottom:14px;line-height:0.95}
-.wf-text{font-family:var(--fm);font-size:24px;line-height:1.6;color:var(--txt);letter-spacing:0.02em}
-.wf-text strong{color:var(--mag);font-weight:700}
 
 /* ============ LOADER ============ */
 #loader{position:fixed;inset:0;z-index:100;background:var(--void);display:flex;align-items:center;justify-content:center;transition:opacity 0.5s}
@@ -229,7 +223,7 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 <div id="wall">
   <div id="wall-cam"><div id="wall-world"></div></div>
 </div>
-<div class="wall-hint" id="wallHint">Drag to travel the living archive<br>Click any work to enter it</div>
+<div class="wall-hint" id="wallHint">Drag or use the arrows to travel the living archive<br>Click a work to light it · click again to enter</div>
 <div id="wall-hud">
   <div class="wh-meta" id="whMeta">The living archive</div>
   <div class="wh-title" id="whTitle">&mdash;</div>
@@ -388,13 +382,6 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 <!-- ============ TINY RECEIPT ============ -->
 <div id="receipt"><span class="receipt-check">&#10003;</span><span id="receiptText">Saved</span></div>
 
-<!-- ============ WRONG-FILE FLAG ============ -->
-<div id="wrongfile">
-  <div class="wf-box">
-    <div class="wf-title">Wrong file</div>
-    <div class="wf-text">This work is pointing at a copy of the site instead of the artwork. Check that the <strong>html_github_url</strong> in Supabase matches the real filename in <strong>works/</strong> exactly, then push. The catalog entry is fine &mdash; only the path needs correcting.</div>
-  </div>
-</div>
 
 <script>
 const SB_URL='https://xtkdnyqjheewsqnvugaj.supabase.co';
@@ -429,6 +416,38 @@ function getDeepLink(){
   }catch(e){return null;}
 }
 
+/* ---------- WHERE EACH WORK LIVES ----------
+   Works renamed in works/ after their catalog row was written: the row still names the old file.
+   Each entry applies only while the row still says exactly that, so fixing the row in Supabase wins. */
+const PATH_FIX={
+  4:['', '4 Abstractia Forth Pig Built Different.html'],
+  11:['11 Abstractia XI Aqua Souls HTML.html','11 Abstractia XI Agua Sol.html'],
+  34:['34 Abstractia Frequency html.html','34 Abstractia Frequency.html'],
+  47:['47 Abstractia XLVII Holiday Chili Pepa.html','47 Abstractia Chili Pepa.html'],
+  78:['78 Abstractia.html','78 Psilocybin Abstractia.html']
+};
+// Address of a work's file. Files on this site load from whatever host the visitor is on (abstractia.today,
+// pages.dev or a preview), so the page can tell when a file is missing. ar://<id> opens from Arweave.
+function workURL(w){
+  let u=String(w.html_github_url||'').trim();
+  const fix=PATH_FIX[w.number];
+  if(fix){
+    let file=u;
+    try{file=decodeURIComponent((u.split('/works/')[1]||u).split(/[?#]/)[0]);}catch(e){}
+    if(file===fix[0])u='/works/'+encodeURIComponent(fix[1]);
+  }
+  if(/^ar:\/\//i.test(u))return 'https://arweave.net/'+u.slice(5).replace(/^\/+/,'');
+  return u.replace(/^https?:\/\/(?:[a-z0-9-]+\.)?(?:abstractia-today\.pages\.dev|abstractia\.today)(?=\/works\/)/i,'');
+}
+// Works whose file did not open. They are skipped quietly instead of showing a broken page.
+const missing=new Set();
+let travel=-1;            // direction of the last move through the works: -1 older, +1 newer
+function playable(i){return i>=0&&i<works.length&&!missing.has(works[i].number);}
+function nearestPlayable(from,dir){
+  for(let i=from+dir;i>=0&&i<works.length;i+=dir){if(playable(i))return i;}
+  return -1;
+}
+
 let works=[];
 let currentIdx=0;
 let currentNumber=0;
@@ -450,6 +469,7 @@ async function boot(){
     works=await r.json();
   }catch(e){works=[];}
   if(!Array.isArray(works))works=[];
+  works=works.map(function(w){w.html_github_url=workURL(w);return w;}).filter(function(w){return !!w.html_github_url;});
 
   buildWall();
   const wt=document.getElementById('wallToggle');
@@ -521,7 +541,6 @@ function showWork(idx,initial){
   if(initial && !sessionStorage.getItem(ENTERED_KEY)){showGate();}
   else{hideGate();}
 
-  hideWrongFile();
   expandHud();
   frame.onload=function(){document.getElementById('loader').classList.add('gone');checkMirror(frame);};
   setTimeout(function(){document.getElementById('loader').classList.add('gone');},3000);
@@ -562,13 +581,14 @@ function toUrl(id,val){
 }
 
 function renderNav(idx){
-  document.getElementById('prevBtn').disabled=(idx<=0);
-  document.getElementById('nextBtn').disabled=(idx>=works.length-1);
+  document.getElementById('prevBtn').disabled=(nearestPlayable(idx,-1)<0);
+  document.getElementById('nextBtn').disabled=(nearestPlayable(idx,1)<0);
 }
 
 function navigate(dir){
-  const next=currentIdx+dir;
-  if(next<0||next>=works.length)return;
+  const next=nearestPlayable(currentIdx,dir);
+  if(next<0)return;
+  travel=dir;
   document.getElementById('loader').classList.remove('gone');
   setTimeout(function(){showWork(next,false);},80);
 }
@@ -587,7 +607,11 @@ const TILE_PAL=[
 let tiles=[];
 let wallY=0;
 let wallTargetY=0;
+let wallX=0;            // the camera travels side to side as well as up and down
+let wallTargetX=0;
 let wallFocusIdx=-1;
+let wallPinned=false;   // a work picked by click or arrow keeps the light until the visitor drags again
+let wallMoved=0;        // how far the last press dragged, so a drag that ends on a tile isn't a click
 let liveTimer=null;
 let wallRaf=null;
 let wallCols=4,tileW=420,tileH=300,gapX=46,gapY=46;
@@ -602,10 +626,14 @@ function wallMetrics(){
   tileH = Math.round(tileW*0.70);
 }
 
+function wallColX(col){return (col-(wallCols-1)/2)*(tileW+gapX);}
+function wallRowY(row){return row*(tileH+gapY)-window.innerHeight*0.44+tileH/2+140;}
 function buildWall(){
   const world=document.getElementById('wall-world');
+  const keep=(wallFocusIdx>=0&&tiles[wallFocusIdx])?tiles[wallFocusIdx].work.number:null;
   world.innerHTML='';
   tiles=[];
+  wallFocusIdx=-1;
   wallMetrics();
   // newest first — the living archive reads from now backwards
   const order=works.slice().reverse();
@@ -629,6 +657,7 @@ function buildWall(){
       '<div class="tile-hit"></div>';
     el.addEventListener('click',function(ev){
       ev.stopPropagation();
+      if(wallMoved>8)return;   // that was a drag, not a click
       const myIdx=tiles.findIndex(function(x){return x.el===el;});
       if(myIdx===wallFocusIdx){ enterFocused(); }
       else { focusTile(myIdx,true); }
@@ -636,7 +665,19 @@ function buildWall(){
     world.appendChild(el);
     tiles.push({el:el,work:w,col:col,row:row,live:null});
   });
+  if(keep!==null&&snapWallTo(keep))return;
   layoutWall(true);
+}
+// Jump straight to a work (no glide) and give it the light.
+function snapWallTo(number){
+  const i=tiles.findIndex(function(t){return t.work.number===number;});
+  if(i<0)return false;
+  wallPinned=true;
+  wallY=wallTargetY=wallRowY(tiles[i].row);
+  wallX=wallTargetX=wallColX(tiles[i].col);
+  layoutWall(true);
+  focusTile(i,false);
+  return true;
 }
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});}
@@ -646,11 +687,11 @@ function layoutWall(instant){
   const centerY=vh*0.44;
   let best=-1,bestD=Infinity;
   tiles.forEach(function(t,i){
-    const x=(t.col-(wallCols-1)/2)*(tileW+gapX)-tileW/2;
+    const x=wallColX(t.col)-tileW/2-wallX;
     const y=t.row*(tileH+gapY)-wallY+140;
     const dy=(y+tileH/2)-centerY;
     const dx=x+tileW/2;
-    const d=Math.abs(dy)+Math.abs(dx)*0.35;
+    const d=Math.abs(dy)+Math.abs(dx)*0.8;
     if(d<bestD){bestD=d;best=i;}
     // depth and angle from distance to centre — the wall curves away
     const z=-Math.min(Math.abs(dy)*0.42,420)-Math.min(Math.abs(dx)*0.16,180);
@@ -662,7 +703,7 @@ function layoutWall(instant){
     t.el.style.opacity=op;
     t.el.style.zIndex=String(1000+Math.round(z));
   });
-  if(best!==wallFocusIdx&&best>=0)focusTile(best,false);
+  if(!wallPinned&&best!==wallFocusIdx&&best>=0)focusTile(best,false);
 }
 
 function focusTile(i,recenter){
@@ -680,7 +721,9 @@ function focusTile(i,recenter){
   document.getElementById('whMeta').textContent=(w.numeral||'')+' · Day '+w.number+(w.number===today?' · TODAY':'')+' · the living archive';
   updateWallSaveBtn();
   if(recenter){
-    wallTargetY=t.row*(tileH+gapY)-window.innerHeight*0.44+tileH/2+140;
+    wallPinned=true;
+    wallTargetY=wallRowY(t.row);
+    wallTargetX=wallColX(t.col);
     kickWallAnim();
   }
   // debounce going live so travelling the wall doesn't thrash the network
@@ -697,6 +740,7 @@ function goLive(t){
   f.setAttribute('frameborder','0');
   f.src=t.work.html_github_url;
   f.onload=function(){
+    if(isSiteCopy(f)){missing.add(t.work.number);killLive(t);return;}
     f.classList.add('in');
     const b=document.createElement('div');
     b.className='tile-badge';b.textContent='LIVE';
@@ -713,9 +757,10 @@ function killLive(t){
 function kickWallAnim(){
   if(wallRaf)return;
   const step=function(){
-    const d=wallTargetY-wallY;
-    if(Math.abs(d)<0.6){wallY=wallTargetY;layoutWall(false);wallRaf=null;return;}
+    const d=wallTargetY-wallY, e=wallTargetX-wallX;
+    if(Math.abs(d)<0.6&&Math.abs(e)<0.6){wallY=wallTargetY;wallX=wallTargetX;layoutWall(false);wallRaf=null;return;}
     wallY+=d*0.16;
+    wallX+=e*0.16;
     layoutWall(true);
     wallRaf=requestAnimationFrame(step);
   };
@@ -724,12 +769,26 @@ function kickWallAnim(){
 
 function wallBounds(){
   const rows=Math.ceil(tiles.length/wallCols);
-  return {min:-window.innerHeight*0.2,max:Math.max(0,(rows-1)*(tileH+gapY))+tileH*0.3};
+  const side=wallColX(wallCols-1)+tileW*0.3*(wallCols>1?1:0);
+  return {min:-window.innerHeight*0.2,max:Math.max(0,(rows-1)*(tileH+gapY))+tileH*0.3,minX:-side,maxX:side};
 }
 function nudgeWall(dy){
   const b=wallBounds();
+  wallPinned=false;
   wallTargetY=Math.max(b.min,Math.min(b.max,wallTargetY+dy));
   kickWallAnim();
+}
+function nudgeWallX(dx){
+  const b=wallBounds();
+  wallPinned=false;
+  wallTargetX=Math.max(b.minX,Math.min(b.maxX,wallTargetX+dx));
+  kickWallAnim();
+}
+// Arrow keys walk the archive work by work: left and right along the row, up and down a row at a time.
+function stepWall(by){
+  if(!tiles.length)return;
+  const from=wallFocusIdx<0?0:wallFocusIdx;
+  focusTile(Math.max(0,Math.min(tiles.length-1,from+by)),true);
 }
 
 function wallFocusNumber(){
@@ -823,10 +882,10 @@ function setMode(m,silent){
     stage.style.display='none';
     btn.classList.add('on');btn.textContent='Today';
     hideHudTab();
-    hideWrongFile();
     document.getElementById('no-work').style.display='none';
     document.getElementById('loader').classList.add('gone');
     wallMetrics();buildWall();
+    if(currentNumber)snapWallTo(currentNumber);   // the archive opens on the work you were looking at
     if(!localStorage.getItem(HINT_KEY)){
       const hint=document.getElementById('wallHint');
       hint.classList.add('show');
@@ -854,10 +913,10 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
 /* ---------- WALL INPUT: drag, wheel, touch, keys ---------- */
 (function(){
   const wall=document.getElementById('wall');
-  let dragging=false,lastY=0,lastX=0,moved=0;
+  let dragging=false,lastY=0,lastX=0;
   function down(e){
     if(mode!=='wall')return;
-    dragging=true;moved=0;
+    dragging=true;wallMoved=0;
     wall.classList.add('dragging');
     lastY=(e.touches?e.touches[0].clientY:e.clientY);
     lastX=(e.touches?e.touches[0].clientX:e.clientX);
@@ -867,11 +926,13 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
     const y=(e.touches?e.touches[0].clientY:e.clientY);
     const x=(e.touches?e.touches[0].clientX:e.clientX);
     const dy=y-lastY, dx=x-lastX;
-    moved+=Math.abs(dy)+Math.abs(dx);
+    wallMoved+=Math.abs(dy)+Math.abs(dx);
     lastY=y;lastX=x;
+    if(wallMoved>8)wallPinned=false;     // dragging hands the light back to whatever reaches the centre
     const b=wallBounds();
     wallY=Math.max(b.min,Math.min(b.max,wallY-dy*1.15));
-    wallTargetY=wallY;
+    wallX=Math.max(b.minX,Math.min(b.maxX,wallX-dx*1.15));
+    wallTargetY=wallY;wallTargetX=wallX;
     layoutWall(true);
     if(e.cancelable)e.preventDefault();
   }
@@ -889,7 +950,10 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
   wall.addEventListener('touchend',up);
   wall.addEventListener('wheel',function(e){
     if(mode!=='wall')return;
-    nudgeWall(e.deltaY*1.1);
+    // a trackpad swipe sideways (or shift + wheel) travels along the row
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY))nudgeWallX(e.deltaX*1.1);
+    else if(e.shiftKey)nudgeWallX(e.deltaY*1.1);
+    else nudgeWall(e.deltaY*1.1);
     hideHint();
     if(e.cancelable)e.preventDefault();
   },{passive:false});
@@ -1110,32 +1174,44 @@ function submitNotifyName(){
 function showThrowback(){
   if(!works.length)return;
   sessionStorage.setItem(ENTERED_KEY,'1');
-  const idx=Math.floor(Math.random()*works.length);
+  const ok=works.map(function(w,i){return i;}).filter(playable);
+  if(!ok.length)return;
+  const idx=ok[Math.floor(Math.random()*ok.length)];
   showWork(idx,false);
   const w=works[idx];
   document.getElementById('workLabel').textContent='Throwback · Day '+w.number;
 }
 
-/* ---------- WRONG-FILE GUARD (best-effort) ---------- */
-function checkMirror(frame){
+/* ---------- MISSING-FILE GUARD ----------
+   When a work's file is not on the site, Cloudflare answers with a copy of this page instead. That copy is
+   never shown: the work is set aside and the nearest work that opens takes its place. */
+function isSiteCopy(frame){
   try{
     const doc=frame.contentDocument;
-    if(!doc)return;
-    const title=(doc.title||'').toUpperCase();
-    const looksLikeSite=(title.indexOf('ABSTRACTIA TODAY')!==-1);
-    if(looksLikeSite){
-      // Cloudflare served a copy of the site = the path in Supabase doesn't match a real file.
-      if(currentNumber===today){
-        // Never show a broken TODAY. Fall through to the graceful "coming" screen.
-        hideWrongFile();hideGate();showNoWork();
-      } else {
-        showWrongFile();
-      }
-    } else { hideWrongFile(); }
-  }catch(e){/* different domain: browser blocks inspection, leave as-is */}
+    if(!doc)return false;
+    return (doc.title||'').toUpperCase().indexOf('ABSTRACTIA TODAY')!==-1;
+  }catch(e){return false;}   // another host: the browser keeps it private, so trust it
 }
-function showWrongFile(){const el=document.getElementById('wrongfile');if(el)el.classList.add('show');}
-function hideWrongFile(){const el=document.getElementById('wrongfile');if(el)el.classList.remove('show');}
+function checkMirror(frame){
+  if(isSiteCopy(frame))workMissing();
+}
+function workMissing(){
+  const w=works[currentIdx];
+  if(!w)return;
+  missing.add(w.number);
+  const frame=document.getElementById('art-frame');
+  frame.onload=null;frame.src='about:blank';
+  if(w.number===today){hideGate();showNoWork();return;}
+  let next=nearestPlayable(currentIdx,travel);
+  if(next<0)next=nearestPlayable(currentIdx,-travel);
+  if(next<0){hideGate();showNoWork();return;}
+  showWork(next,false);
+}
+// A work that arrives in parts says so when a part cannot be fetched.
+window.addEventListener('message',function(e){
+  const frame=document.getElementById('art-frame');
+  if(e.data&&e.data.abx==='work-missing'&&frame&&e.source===frame.contentWindow)workMissing();
+});
 
 /* ---------- INFO MODAL ---------- */
 function openInfo(){document.getElementById('info-modal').classList.add('open');}
@@ -1155,10 +1231,10 @@ document.addEventListener('keydown',function(e){
   // in stage mode the artwork keeps them (speed control) — untouched.
   if((e.key==='a'||e.key==='A')&&mode!=='wall'){setMode('wall');return;}
   if(mode!=='wall')return;
-  if(e.key==='ArrowDown'){nudgeWall(tileH*0.9);e.preventDefault();}
-  else if(e.key==='ArrowUp'){nudgeWall(-tileH*0.9);e.preventDefault();}
-  else if(e.key==='ArrowRight'){focusTile(Math.min(tiles.length-1,wallFocusIdx+1),true);e.preventDefault();}
-  else if(e.key==='ArrowLeft'){focusTile(Math.max(0,wallFocusIdx-1),true);e.preventDefault();}
+  if(e.key==='ArrowDown'){stepWall(wallCols);e.preventDefault();}
+  else if(e.key==='ArrowUp'){stepWall(-wallCols);e.preventDefault();}
+  else if(e.key==='ArrowRight'){stepWall(1);e.preventDefault();}
+  else if(e.key==='ArrowLeft'){stepWall(-1);e.preventDefault();}
   else if(e.key==='Enter'){enterFocused();e.preventDefault();}
 });
 
