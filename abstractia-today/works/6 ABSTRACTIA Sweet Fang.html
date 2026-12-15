@@ -1,3 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.11/lib/p5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@0.7.0/lib/addons/p5.sound.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "mediabunny": "https://cdn.jsdelivr.net/npm/mediabunny@1.25.8/+esm"
+      }
+    }
+  </script>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+      overflow: auto;
+      background: transparent;
+    }
+
+    main {
+      height: 100%;
+      display: flex;
+      overflow: auto;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #p5_loading {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      animation-delay: 1s;
+      color: #4e5d7b;
+      font-family: "FK Grotesk Regular", sans-serif;
+      font-size: 30px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 30px;
+      letter-spacing: -1.5px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .5; }
+    }
+  </style>
+  <title>Abstractia VI Sweet Fang</title>
+</head>
+<body>
+  <script>
 let cnv;
 let isMobile;
 let imgAbstractLindia;
@@ -47,7 +101,7 @@ function preload() {
   imgAbstractLindia = loadImage("https://dae.transientusercontent.xyz/uploads/ee55ee3a-c3c7-4095-b2dc-7baaef466749");
   imgWifPatronsAbstractia = loadImage("https://dae.transientusercontent.xyz/uploads/01e851eb-76aa-472b-b3ae-3803d37e82dc");
   fontTiltPrism = loadFont("https://dae.transientusercontent.xyz/uploads/fbe8d03d-566c-4a99-ab70-e26ccff6d538");
-  fontPolloPueblo = loadFont("assets/6-abstractia-sweet-fang/b4cfd44a-04e2-4b77-81ae-34870517a0f2");
+  fontPolloPueblo = loadFont("https://dae.transientusercontent.xyz/uploads/b4cfd44a-04e2-4b77-81ae-34870517a0f2");
   img12AbstractiaSkelevaggioLovesAbstractiaRed = loadImage("https://dae.transientusercontent.xyz/uploads/c670dfc9-2295-4e42-9c21-53b40ddafddf", img => {
     img.loadPixels();
     let leftBound = img.width * 0.38 - 130; 
@@ -100,7 +154,7 @@ function setup() {
   button.mousePressed(handleDiveIn);
   
   createElement('style', `
-    @font-face { font-family: 'Pollo Pueblo'; src: url('assets/6-abstractia-sweet-fang/b4cfd44a-04e2-4b77-81ae-34870517a0f2'); }
+    @font-face { font-family: 'Pollo Pueblo'; src: url('https://dae.transientusercontent.xyz/uploads/b4cfd44a-04e2-4b77-81ae-34870517a0f2'); }
   `);
   styleButton();
   
@@ -413,3 +467,5 @@ function handleDiveIn() {
 function windowResized() { 
   resizeCanvas(windowWidth, windowHeight); styleButton();
 }
+  </script>
+</body></html>
