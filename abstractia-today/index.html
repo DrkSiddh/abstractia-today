@@ -223,7 +223,7 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 <div id="wall">
   <div id="wall-cam"><div id="wall-world"></div></div>
 </div>
-<div class="wall-hint" id="wallHint">Drag to travel the living archive<br>Click any work to enter it</div>
+<div class="wall-hint" id="wallHint">Drag or use the arrows to travel the living archive<br>Click a work to light it · click again to enter</div>
 <div id="wall-hud">
   <div class="wh-meta" id="whMeta">The living archive</div>
   <div class="wh-title" id="whTitle">&mdash;</div>
@@ -607,7 +607,11 @@ const TILE_PAL=[
 let tiles=[];
 let wallY=0;
 let wallTargetY=0;
+let wallX=0;            // the camera travels side to side as well as up and down
+let wallTargetX=0;
 let wallFocusIdx=-1;
+let wallPinned=false;   // a work picked by click or arrow keeps the light until the visitor drags again
+let wallMoved=0;        // how far the last press dragged, so a drag that ends on a tile isn't a click
 let liveTimer=null;
 let wallRaf=null;
 let wallCols=4,tileW=420,tileH=300,gapX=46,gapY=46;
@@ -622,10 +626,14 @@ function wallMetrics(){
   tileH = Math.round(tileW*0.70);
 }
 
+function wallColX(col){return (col-(wallCols-1)/2)*(tileW+gapX);}
+function wallRowY(row){return row*(tileH+gapY)-window.innerHeight*0.44+tileH/2+140;}
 function buildWall(){
   const world=document.getElementById('wall-world');
+  const keep=(wallFocusIdx>=0&&tiles[wallFocusIdx])?tiles[wallFocusIdx].work.number:null;
   world.innerHTML='';
   tiles=[];
+  wallFocusIdx=-1;
   wallMetrics();
   // newest first — the living archive reads from now backwards
   const order=works.slice().reverse();
@@ -649,6 +657,7 @@ function buildWall(){
       '<div class="tile-hit"></div>';
     el.addEventListener('click',function(ev){
       ev.stopPropagation();
+      if(wallMoved>8)return;   // that was a drag, not a click
       const myIdx=tiles.findIndex(function(x){return x.el===el;});
       if(myIdx===wallFocusIdx){ enterFocused(); }
       else { focusTile(myIdx,true); }
@@ -656,7 +665,19 @@ function buildWall(){
     world.appendChild(el);
     tiles.push({el:el,work:w,col:col,row:row,live:null});
   });
+  if(keep!==null&&snapWallTo(keep))return;
   layoutWall(true);
+}
+// Jump straight to a work (no glide) and give it the light.
+function snapWallTo(number){
+  const i=tiles.findIndex(function(t){return t.work.number===number;});
+  if(i<0)return false;
+  wallPinned=true;
+  wallY=wallTargetY=wallRowY(tiles[i].row);
+  wallX=wallTargetX=wallColX(tiles[i].col);
+  layoutWall(true);
+  focusTile(i,false);
+  return true;
 }
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});}
@@ -666,11 +687,11 @@ function layoutWall(instant){
   const centerY=vh*0.44;
   let best=-1,bestD=Infinity;
   tiles.forEach(function(t,i){
-    const x=(t.col-(wallCols-1)/2)*(tileW+gapX)-tileW/2;
+    const x=wallColX(t.col)-tileW/2-wallX;
     const y=t.row*(tileH+gapY)-wallY+140;
     const dy=(y+tileH/2)-centerY;
     const dx=x+tileW/2;
-    const d=Math.abs(dy)+Math.abs(dx)*0.35;
+    const d=Math.abs(dy)+Math.abs(dx)*0.8;
     if(d<bestD){bestD=d;best=i;}
     // depth and angle from distance to centre — the wall curves away
     const z=-Math.min(Math.abs(dy)*0.42,420)-Math.min(Math.abs(dx)*0.16,180);
@@ -682,7 +703,7 @@ function layoutWall(instant){
     t.el.style.opacity=op;
     t.el.style.zIndex=String(1000+Math.round(z));
   });
-  if(best!==wallFocusIdx&&best>=0)focusTile(best,false);
+  if(!wallPinned&&best!==wallFocusIdx&&best>=0)focusTile(best,false);
 }
 
 function focusTile(i,recenter){
@@ -700,7 +721,9 @@ function focusTile(i,recenter){
   document.getElementById('whMeta').textContent=(w.numeral||'')+' · Day '+w.number+(w.number===today?' · TODAY':'')+' · the living archive';
   updateWallSaveBtn();
   if(recenter){
-    wallTargetY=t.row*(tileH+gapY)-window.innerHeight*0.44+tileH/2+140;
+    wallPinned=true;
+    wallTargetY=wallRowY(t.row);
+    wallTargetX=wallColX(t.col);
     kickWallAnim();
   }
   // debounce going live so travelling the wall doesn't thrash the network
@@ -734,9 +757,10 @@ function killLive(t){
 function kickWallAnim(){
   if(wallRaf)return;
   const step=function(){
-    const d=wallTargetY-wallY;
-    if(Math.abs(d)<0.6){wallY=wallTargetY;layoutWall(false);wallRaf=null;return;}
+    const d=wallTargetY-wallY, e=wallTargetX-wallX;
+    if(Math.abs(d)<0.6&&Math.abs(e)<0.6){wallY=wallTargetY;wallX=wallTargetX;layoutWall(false);wallRaf=null;return;}
     wallY+=d*0.16;
+    wallX+=e*0.16;
     layoutWall(true);
     wallRaf=requestAnimationFrame(step);
   };
@@ -745,12 +769,26 @@ function kickWallAnim(){
 
 function wallBounds(){
   const rows=Math.ceil(tiles.length/wallCols);
-  return {min:-window.innerHeight*0.2,max:Math.max(0,(rows-1)*(tileH+gapY))+tileH*0.3};
+  const side=wallColX(wallCols-1)+tileW*0.3*(wallCols>1?1:0);
+  return {min:-window.innerHeight*0.2,max:Math.max(0,(rows-1)*(tileH+gapY))+tileH*0.3,minX:-side,maxX:side};
 }
 function nudgeWall(dy){
   const b=wallBounds();
+  wallPinned=false;
   wallTargetY=Math.max(b.min,Math.min(b.max,wallTargetY+dy));
   kickWallAnim();
+}
+function nudgeWallX(dx){
+  const b=wallBounds();
+  wallPinned=false;
+  wallTargetX=Math.max(b.minX,Math.min(b.maxX,wallTargetX+dx));
+  kickWallAnim();
+}
+// Arrow keys walk the archive work by work: left and right along the row, up and down a row at a time.
+function stepWall(by){
+  if(!tiles.length)return;
+  const from=wallFocusIdx<0?0:wallFocusIdx;
+  focusTile(Math.max(0,Math.min(tiles.length-1,from+by)),true);
 }
 
 function wallFocusNumber(){
@@ -847,6 +885,7 @@ function setMode(m,silent){
     document.getElementById('no-work').style.display='none';
     document.getElementById('loader').classList.add('gone');
     wallMetrics();buildWall();
+    if(currentNumber)snapWallTo(currentNumber);   // the archive opens on the work you were looking at
     if(!localStorage.getItem(HINT_KEY)){
       const hint=document.getElementById('wallHint');
       hint.classList.add('show');
@@ -874,10 +913,10 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
 /* ---------- WALL INPUT: drag, wheel, touch, keys ---------- */
 (function(){
   const wall=document.getElementById('wall');
-  let dragging=false,lastY=0,lastX=0,moved=0;
+  let dragging=false,lastY=0,lastX=0;
   function down(e){
     if(mode!=='wall')return;
-    dragging=true;moved=0;
+    dragging=true;wallMoved=0;
     wall.classList.add('dragging');
     lastY=(e.touches?e.touches[0].clientY:e.clientY);
     lastX=(e.touches?e.touches[0].clientX:e.clientX);
@@ -887,11 +926,13 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
     const y=(e.touches?e.touches[0].clientY:e.clientY);
     const x=(e.touches?e.touches[0].clientX:e.clientX);
     const dy=y-lastY, dx=x-lastX;
-    moved+=Math.abs(dy)+Math.abs(dx);
+    wallMoved+=Math.abs(dy)+Math.abs(dx);
     lastY=y;lastX=x;
+    if(wallMoved>8)wallPinned=false;     // dragging hands the light back to whatever reaches the centre
     const b=wallBounds();
     wallY=Math.max(b.min,Math.min(b.max,wallY-dy*1.15));
-    wallTargetY=wallY;
+    wallX=Math.max(b.minX,Math.min(b.maxX,wallX-dx*1.15));
+    wallTargetY=wallY;wallTargetX=wallX;
     layoutWall(true);
     if(e.cancelable)e.preventDefault();
   }
@@ -909,7 +950,10 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
   wall.addEventListener('touchend',up);
   wall.addEventListener('wheel',function(e){
     if(mode!=='wall')return;
-    nudgeWall(e.deltaY*1.1);
+    // a trackpad swipe sideways (or shift + wheel) travels along the row
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY))nudgeWallX(e.deltaX*1.1);
+    else if(e.shiftKey)nudgeWallX(e.deltaY*1.1);
+    else nudgeWall(e.deltaY*1.1);
     hideHint();
     if(e.cancelable)e.preventDefault();
   },{passive:false});
@@ -1187,10 +1231,10 @@ document.addEventListener('keydown',function(e){
   // in stage mode the artwork keeps them (speed control) — untouched.
   if((e.key==='a'||e.key==='A')&&mode!=='wall'){setMode('wall');return;}
   if(mode!=='wall')return;
-  if(e.key==='ArrowDown'){nudgeWall(tileH*0.9);e.preventDefault();}
-  else if(e.key==='ArrowUp'){nudgeWall(-tileH*0.9);e.preventDefault();}
-  else if(e.key==='ArrowRight'){focusTile(Math.min(tiles.length-1,wallFocusIdx+1),true);e.preventDefault();}
-  else if(e.key==='ArrowLeft'){focusTile(Math.max(0,wallFocusIdx-1),true);e.preventDefault();}
+  if(e.key==='ArrowDown'){stepWall(wallCols);e.preventDefault();}
+  else if(e.key==='ArrowUp'){stepWall(-wallCols);e.preventDefault();}
+  else if(e.key==='ArrowRight'){stepWall(1);e.preventDefault();}
+  else if(e.key==='ArrowLeft'){stepWall(-1);e.preventDefault();}
   else if(e.key==='Enter'){enterFocused();e.preventDefault();}
 });
 
