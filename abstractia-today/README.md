@@ -47,6 +47,25 @@ abstractia-today/
 
 Connected to Cloudflare Pages. Every push to `main` deploys automatically.
 
+### Works over 25 MiB
+
+Cloudflare Pages refuses to deploy a site that holds **any** file over 25 MiB, and the whole site then stays on its
+last good deploy (new works, fixes and all). Big works are therefore kept in parts:
+
+- `tools/split-big-works.py` (run from the repo root) splits every work over 25 MiB into
+  `NAME.part000.txt`, `NAME.part001.txt`, … (20 MiB each) and puts a small page at `NAME` that downloads the
+  parts, joins them and opens the work. The work's link, and its Supabase row, stay exactly the same.
+- The **Split big works** GitHub Action runs that script on every push that touches `works/` and commits the
+  parts, so a big work pushed by hand is split before the next deploy.
+- Join a split work back into one file: `cat "NAME.part"*.txt > "NAME"`.
+
+### When a work's file is missing
+
+If a row's `html_github_url` names a file that is not in `works/`, the site sets that work aside and opens the
+nearest work that does open (today's work falls back to the "Day N is coming" screen). Nothing broken is shown to
+visitors. Rows renamed in `works/` after their row was written are mapped in `PATH_FIX` in `index.html`; fixing
+the row in Supabase makes its entry unnecessary. An `ar://<id>` address opens from Arweave.
+
 ## QR Claim Flow
 
 Each physical item (claw machine ball, etc.) has a UUID in the `machine_items` table.  

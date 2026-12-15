@@ -190,12 +190,6 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 #receipt.warn .receipt-check{background:var(--gold);color:var(--void)}
 
 /* ============ WRONG-FILE FLAG ============ */
-#wrongfile{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:30px;text-align:center}
-#wrongfile.show{display:flex}
-.wf-box{max-width:700px;border:3px solid var(--mag);background:rgba(255,45,120,0.1);padding:34px 30px}
-.wf-title{font-family:var(--fd);font-size:clamp(44px,7vw,64px);letter-spacing:0.03em;color:var(--mag);margin-bottom:14px;line-height:0.95}
-.wf-text{font-family:var(--fm);font-size:24px;line-height:1.6;color:var(--txt);letter-spacing:0.02em}
-.wf-text strong{color:var(--mag);font-weight:700}
 
 /* ============ LOADER ============ */
 #loader{position:fixed;inset:0;z-index:100;background:var(--void);display:flex;align-items:center;justify-content:center;transition:opacity 0.5s}
@@ -388,13 +382,6 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 <!-- ============ TINY RECEIPT ============ -->
 <div id="receipt"><span class="receipt-check">&#10003;</span><span id="receiptText">Saved</span></div>
 
-<!-- ============ WRONG-FILE FLAG ============ -->
-<div id="wrongfile">
-  <div class="wf-box">
-    <div class="wf-title">Wrong file</div>
-    <div class="wf-text">This work is pointing at a copy of the site instead of the artwork. Check that the <strong>html_github_url</strong> in Supabase matches the real filename in <strong>works/</strong> exactly, then push. The catalog entry is fine &mdash; only the path needs correcting.</div>
-  </div>
-</div>
 
 <script>
 const SB_URL='https://xtkdnyqjheewsqnvugaj.supabase.co';
@@ -429,6 +416,38 @@ function getDeepLink(){
   }catch(e){return null;}
 }
 
+/* ---------- WHERE EACH WORK LIVES ----------
+   Works renamed in works/ after their catalog row was written: the row still names the old file.
+   Each entry applies only while the row still says exactly that, so fixing the row in Supabase wins. */
+const PATH_FIX={
+  4:['', '4 Abstractia Forth Pig Built Different.html'],
+  11:['11 Abstractia XI Aqua Souls HTML.html','11 Abstractia XI Agua Sol.html'],
+  34:['34 Abstractia Frequency html.html','34 Abstractia Frequency.html'],
+  47:['47 Abstractia XLVII Holiday Chili Pepa.html','47 Abstractia Chili Pepa.html'],
+  78:['78 Abstractia.html','78 Psilocybin Abstractia.html']
+};
+// Address of a work's file. Files on this site load from whatever host the visitor is on (abstractia.today,
+// pages.dev or a preview), so the page can tell when a file is missing. ar://<id> opens from Arweave.
+function workURL(w){
+  let u=String(w.html_github_url||'').trim();
+  const fix=PATH_FIX[w.number];
+  if(fix){
+    let file=u;
+    try{file=decodeURIComponent((u.split('/works/')[1]||u).split(/[?#]/)[0]);}catch(e){}
+    if(file===fix[0])u='/works/'+encodeURIComponent(fix[1]);
+  }
+  if(/^ar:\/\//i.test(u))return 'https://arweave.net/'+u.slice(5).replace(/^\/+/,'');
+  return u.replace(/^https?:\/\/(?:[a-z0-9-]+\.)?(?:abstractia-today\.pages\.dev|abstractia\.today)(?=\/works\/)/i,'');
+}
+// Works whose file did not open. They are skipped quietly instead of showing a broken page.
+const missing=new Set();
+let travel=-1;            // direction of the last move through the works: -1 older, +1 newer
+function playable(i){return i>=0&&i<works.length&&!missing.has(works[i].number);}
+function nearestPlayable(from,dir){
+  for(let i=from+dir;i>=0&&i<works.length;i+=dir){if(playable(i))return i;}
+  return -1;
+}
+
 let works=[];
 let currentIdx=0;
 let currentNumber=0;
@@ -450,6 +469,7 @@ async function boot(){
     works=await r.json();
   }catch(e){works=[];}
   if(!Array.isArray(works))works=[];
+  works=works.map(function(w){w.html_github_url=workURL(w);return w;}).filter(function(w){return !!w.html_github_url;});
 
   buildWall();
   const wt=document.getElementById('wallToggle');
@@ -521,7 +541,6 @@ function showWork(idx,initial){
   if(initial && !sessionStorage.getItem(ENTERED_KEY)){showGate();}
   else{hideGate();}
 
-  hideWrongFile();
   expandHud();
   frame.onload=function(){document.getElementById('loader').classList.add('gone');checkMirror(frame);};
   setTimeout(function(){document.getElementById('loader').classList.add('gone');},3000);
@@ -562,13 +581,14 @@ function toUrl(id,val){
 }
 
 function renderNav(idx){
-  document.getElementById('prevBtn').disabled=(idx<=0);
-  document.getElementById('nextBtn').disabled=(idx>=works.length-1);
+  document.getElementById('prevBtn').disabled=(nearestPlayable(idx,-1)<0);
+  document.getElementById('nextBtn').disabled=(nearestPlayable(idx,1)<0);
 }
 
 function navigate(dir){
-  const next=currentIdx+dir;
-  if(next<0||next>=works.length)return;
+  const next=nearestPlayable(currentIdx,dir);
+  if(next<0)return;
+  travel=dir;
   document.getElementById('loader').classList.remove('gone');
   setTimeout(function(){showWork(next,false);},80);
 }
@@ -697,6 +717,7 @@ function goLive(t){
   f.setAttribute('frameborder','0');
   f.src=t.work.html_github_url;
   f.onload=function(){
+    if(isSiteCopy(f)){missing.add(t.work.number);killLive(t);return;}
     f.classList.add('in');
     const b=document.createElement('div');
     b.className='tile-badge';b.textContent='LIVE';
@@ -823,7 +844,6 @@ function setMode(m,silent){
     stage.style.display='none';
     btn.classList.add('on');btn.textContent='Today';
     hideHudTab();
-    hideWrongFile();
     document.getElementById('no-work').style.display='none';
     document.getElementById('loader').classList.add('gone');
     wallMetrics();buildWall();
@@ -1110,32 +1130,44 @@ function submitNotifyName(){
 function showThrowback(){
   if(!works.length)return;
   sessionStorage.setItem(ENTERED_KEY,'1');
-  const idx=Math.floor(Math.random()*works.length);
+  const ok=works.map(function(w,i){return i;}).filter(playable);
+  if(!ok.length)return;
+  const idx=ok[Math.floor(Math.random()*ok.length)];
   showWork(idx,false);
   const w=works[idx];
   document.getElementById('workLabel').textContent='Throwback · Day '+w.number;
 }
 
-/* ---------- WRONG-FILE GUARD (best-effort) ---------- */
-function checkMirror(frame){
+/* ---------- MISSING-FILE GUARD ----------
+   When a work's file is not on the site, Cloudflare answers with a copy of this page instead. That copy is
+   never shown: the work is set aside and the nearest work that opens takes its place. */
+function isSiteCopy(frame){
   try{
     const doc=frame.contentDocument;
-    if(!doc)return;
-    const title=(doc.title||'').toUpperCase();
-    const looksLikeSite=(title.indexOf('ABSTRACTIA TODAY')!==-1);
-    if(looksLikeSite){
-      // Cloudflare served a copy of the site = the path in Supabase doesn't match a real file.
-      if(currentNumber===today){
-        // Never show a broken TODAY. Fall through to the graceful "coming" screen.
-        hideWrongFile();hideGate();showNoWork();
-      } else {
-        showWrongFile();
-      }
-    } else { hideWrongFile(); }
-  }catch(e){/* different domain: browser blocks inspection, leave as-is */}
+    if(!doc)return false;
+    return (doc.title||'').toUpperCase().indexOf('ABSTRACTIA TODAY')!==-1;
+  }catch(e){return false;}   // another host: the browser keeps it private, so trust it
 }
-function showWrongFile(){const el=document.getElementById('wrongfile');if(el)el.classList.add('show');}
-function hideWrongFile(){const el=document.getElementById('wrongfile');if(el)el.classList.remove('show');}
+function checkMirror(frame){
+  if(isSiteCopy(frame))workMissing();
+}
+function workMissing(){
+  const w=works[currentIdx];
+  if(!w)return;
+  missing.add(w.number);
+  const frame=document.getElementById('art-frame');
+  frame.onload=null;frame.src='about:blank';
+  if(w.number===today){hideGate();showNoWork();return;}
+  let next=nearestPlayable(currentIdx,travel);
+  if(next<0)next=nearestPlayable(currentIdx,-travel);
+  if(next<0){hideGate();showNoWork();return;}
+  showWork(next,false);
+}
+// A work that arrives in parts says so when a part cannot be fetched.
+window.addEventListener('message',function(e){
+  const frame=document.getElementById('art-frame');
+  if(e.data&&e.data.abx==='work-missing'&&frame&&e.source===frame.contentWindow)workMissing();
+});
 
 /* ---------- INFO MODAL ---------- */
 function openInfo(){document.getElementById('info-modal').classList.add('open');}
