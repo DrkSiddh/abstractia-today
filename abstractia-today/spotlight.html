@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maxximillian artist spotlight</title>
+<meta name="claude:search" content="An artist spotlight feature on Maxximillian: a full-screen black and white portrait in a sculpted gown with her quote about refusing to shrink for the algorithm, then a bio of her as an artist and software builder, and cards for the games, galleries and platforms she has built. Dark purple editorial magazine layout with tall condensed headlines in white, lavender and pink.">
+<meta name="description" content="Maxximillian is an artist, performer and software builder. Ms. Petty, That's Bars, NightWalker 3D, TwentyX and the platforms underneath them are hers.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Maxximillian, artist spotlight">
+<meta property="og:description" content="The algorithm is pressuring you to be something that it understands rather than just your phenomenal self. I refuse.">
+<meta property="og:image" content="https://abstractia.today/images/spotlight/maxximillian-sculpted-gown.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0710">
+<link rel="preload" as="image" href="images/spotlight/maxximillian-sculpted-gown.webp" type="image/webp">
+<link rel="preload" as="font" href="fonts/anton-latin-400-normal.woff2" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Anton';src:url(fonts/anton-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url(fonts/space-grotesk-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url(fonts/space-grotesk-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url(fonts/space-grotesk-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Space Mono';src:url(fonts/space-mono-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Space Mono';src:url(fonts/space-mono-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+
+:root{
+  color-scheme:dark;
+  --bg:#0a0710;
+  --bg2:#110b1a;
+  --ink:#f3eef8;
+  --soft:#d8d0e3;
+  --mut:#a99fb8;
+  --lav:#b9a3ff;
+  --pink:#ff2d9b;
+  --gold:#d6a84e;
+  --line:rgba(243,238,248,.12);
+  --fd:'Anton','Impact','Haettenschweiler','Arial Narrow Bold',sans-serif;
+  --fb:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --fm:'Space Mono',ui-monospace,Menlo,monospace;
+  --gut:max(5vw,16px);
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+a:focus-visible{outline:2px solid var(--lav);outline-offset:4px;border-radius:4px}
+h1,h2,h3,p,figure,blockquote,ul{margin:0}
+ul{padding:0;list-style:none}
+
+/* ---------- masthead ---------- */
+.top{position:absolute;inset:0 0 auto 0;z-index:5;padding:clamp(22px,3.2vw,48px) var(--gut) 0}
+.mark{display:inline-block;font:400 clamp(18px,1.55vw,26px)/1 var(--fd);letter-spacing:.34em;color:var(--ink);text-decoration:none}
+.mark b{font-weight:400;color:var(--lav)}
+.kick{margin-top:12px;font:500 12px/1 var(--fb);letter-spacing:.42em;text-transform:uppercase;color:var(--gold)}
+
+/* ---------- hero ----------
+   The figure stands on the left of the photograph and her face sits near the top,
+   so the image is pinned to its top edge and the words live in the right-hand column only. */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.98fr);min-height:max(620px,100svh);background:var(--bg);overflow:hidden;isolation:isolate}
+.hero-img,.hero-img img{position:absolute;inset:0;width:100%;height:100%}
+.hero-img img{object-fit:cover;object-position:38% 0%}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:
+  linear-gradient(180deg,rgba(10,7,16,.55) 0%,rgba(10,7,16,0) 20%),
+  linear-gradient(90deg,rgba(10,7,16,0) 36%,rgba(10,7,16,.5) 51%,rgba(10,7,16,.86) 64%,rgba(10,7,16,.95) 100%),
+  linear-gradient(0deg,var(--bg) 0%,rgba(10,7,16,0) 24%),
+  radial-gradient(70% 60% at 85% 0%,rgba(120,64,200,.28),rgba(120,64,200,0) 70%)}
+.copy{grid-column:2;position:relative;z-index:2;align-self:center;padding:clamp(120px,14vh,180px) max(7vw,64px) clamp(72px,10vh,120px) clamp(0px,1.6vw,32px);container-type:inline-size}
+.quote{font:400 clamp(34px,10.4cqi,118px)/.97 var(--fd);text-transform:uppercase;letter-spacing:.004em;color:var(--ink);text-wrap:balance}
+.quote span{display:inline}
+.quote .lav{color:var(--lav)}
+.quote .pnk{color:var(--pink)}
+.refuse{display:flex;align-items:center;gap:22px;margin-top:clamp(26px,3.4vw,48px);font:400 clamp(28px,5.2cqi,56px)/1 var(--fd);text-transform:uppercase}
+.refuse i{flex:0 0 clamp(80px,16cqi,220px);height:2px;background:linear-gradient(90deg,var(--pink),rgba(255,45,155,0));transform-origin:left center}
+.cue{position:absolute;z-index:3;right:clamp(14px,1.8vw,30px);bottom:clamp(28px,5vh,56px);writing-mode:vertical-rl;font:500 11px/1 var(--fb);letter-spacing:.36em;text-transform:uppercase;color:var(--mut);text-decoration:none;transition:color .3s}
+.cue:hover{color:var(--ink)}
+
+@media (prefers-reduced-motion:no-preference){
+  .quote,.refuse span{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+  .quote{animation-delay:.15s}
+  .refuse span{animation-delay:.55s}
+  .refuse i{animation:draw 1.2s .8s cubic-bezier(.6,0,.2,1) both}
+  .hero-img img{animation:settle 2.4s cubic-bezier(.2,.7,.2,1) both}
+}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes settle{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+
+/* Phones, narrow panes and portrait tablets: photo first, words underneath, nothing over her face. */
+@media (max-width:899px),(max-aspect-ratio:11/10){
+  .top{position:relative;padding-bottom:20px;background:var(--bg)}
+  .hero{display:block;min-height:0}
+  .hero-img{position:relative;display:block;height:clamp(380px,66svh,660px)}
+  .hero-img img{object-position:31% 0%}
+  .hero::before{background:linear-gradient(0deg,var(--bg) 0%,rgba(10,7,16,.6) 16%,rgba(10,7,16,0) 34%);inset:0 0 auto 0;height:clamp(380px,66svh,660px)}
+  .copy{padding:0 var(--gut) clamp(56px,10vw,88px);margin-top:clamp(-56px,-7vw,-28px)}
+  .quote{font-size:clamp(34px,11.2cqi,84px)}
+  .refuse{font-size:clamp(28px,8cqi,48px)}
+  .cue{display:none}
+}
+
+/* ---------- shared bands ---------- */
+.band{padding:clamp(64px,9vw,136px) var(--gut)}
+.wrap{max-width:1240px;margin:0 auto}
+.label{font:700 12px/1 var(--fm);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+h2{font:400 clamp(38px,5.4vw,78px)/1.02 var(--fd);text-transform:uppercase;letter-spacing:.005em;margin-top:18px;text-wrap:balance}
+
+/* ---------- bio ---------- */
+.bio .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,96px);align-items:start}
+.portrait{position:sticky;top:32px}
+.portrait .frame{position:relative;border-radius:6px;overflow:hidden;aspect-ratio:3/4;background:#16101f;box-shadow:0 40px 90px -30px rgba(185,163,255,.35),0 0 0 1px var(--line)}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:30% 0%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.portrait:hover img{transform:scale(1.03)}
+.portrait .frame::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,7,16,.55),rgba(10,7,16,0) 35%);pointer-events:none}
+.portrait figcaption{margin-top:14px;font:400 13px/1.5 var(--fm);color:var(--mut)}
+.lede{margin-top:28px;font:500 clamp(20px,1.9vw,27px)/1.4 var(--fb);color:var(--ink);max-width:34ch}
+.lede em{font-style:normal;color:var(--pink)}
+.prose{margin-top:28px;display:grid;gap:20px;max-width:62ch;color:var(--soft)}
+.prose strong{color:var(--ink);font-weight:700}
+.prose a{color:var(--lav);text-decoration-color:rgba(185,163,255,.4);text-underline-offset:3px;transition:color .2s,text-decoration-color .2s}
+.prose a:hover{color:var(--ink);text-decoration-color:var(--pink)}
+.pull{margin-top:40px;padding-top:28px;border-top:1px solid var(--line);font:400 clamp(26px,2.9vw,40px)/1.08 var(--fd);text-transform:uppercase;max-width:22ch}
+.pull span{color:var(--pink)}
+
+/* ---------- the build ---------- */
+.build{background:var(--bg2);border-block:1px solid var(--line)}
+.build .intro{margin-top:18px;max-width:58ch;color:var(--soft)}
+.feat{--ac:#ff8ccb;position:relative;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:clamp(36px,5vw,64px);padding:clamp(28px,4vw,56px);border-radius:20px;overflow:hidden;background:radial-gradient(80% 120% at 100% 0%,rgba(255,45,155,.22),rgba(255,45,155,0) 60%),linear-gradient(160deg,#1d0f24,#120a19);border:1px solid rgba(255,140,203,.28);box-shadow:0 50px 120px -50px rgba(255,45,155,.45)}
+.feat .ttl{font-size:clamp(52px,8vw,120px);line-height:.92}
+.feat .tag{font-size:clamp(19px,1.8vw,24px)}
+.feat ul{margin-top:24px;display:grid}
+.feat li{padding:12px 0;border-top:1px solid rgba(255,140,203,.22);color:var(--soft);font-size:16px}
+.feat .say{margin-top:22px;font:400 clamp(20px,2vw,28px)/1.15 var(--fd);text-transform:uppercase;color:var(--ac)}
+.k{font:700 12px/1.3 var(--fm);letter-spacing:.18em;text-transform:uppercase;color:var(--ac)}
+.ttl{margin-top:12px;font:400 clamp(34px,3.2vw,46px)/1 var(--fd);text-transform:uppercase;color:var(--ink)}
+.tag{margin-top:10px;font:700 18px/1.3 var(--fb);color:var(--ac)}
+.desc{margin-top:12px;font-size:16px;line-height:1.6;color:var(--soft)}
+.go{display:inline-flex;align-items:center;gap:10px;margin-top:22px;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--ac);color:var(--ink);font:700 15px/1 var(--fb);text-decoration:none;transition:background .25s,color .25s,gap .25s}
+.go svg{width:16px;height:16px;flex:none}
+.go:hover{background:var(--ac);color:#120a19;gap:14px}
+
+.art{position:relative;aspect-ratio:1;width:100%;max-width:420px;justify-self:center}
+.art svg{width:100%;height:100%;overflow:visible}
+.ring{transform-box:fill-box;transform-origin:center}
+.bub{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+  .ring.a{animation:spin 18s linear infinite}
+  .ring.b{animation:spin 26s linear infinite reverse}
+  .bub{animation:float 7s ease-in-out infinite}
+  .bub:nth-of-type(2){animation-delay:-1.4s;animation-duration:8s}
+  .bub:nth-of-type(3){animation-delay:-2.8s;animation-duration:6.5s}
+  .bub:nth-of-type(4){animation-delay:-4.1s;animation-duration:9s}
+  .bub:nth-of-type(5){animation-delay:-5.6s;animation-duration:7.5s}
+  .zap{animation:zap 3.6s ease-in-out infinite}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%{transform:translateY(26px) scale(.7);opacity:0}18%{opacity:1}78%{opacity:1;transform:translateY(-26px) scale(1)}92%{opacity:0;transform:translateY(-34px) scale(1.35)}100%{opacity:0;transform:translateY(26px) scale(.7)}}
+@keyframes zap{0%,70%,100%{opacity:0}74%{opacity:1}82%{opacity:0}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,268px),1fr));gap:clamp(14px,1.6vw,22px);margin-top:clamp(14px,1.6vw,22px)}
+.card{position:relative;display:flex;flex-direction:column;padding:clamp(22px,2.2vw,32px);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid var(--line);transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .35s}
+.card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--ac) 55%,transparent);box-shadow:0 30px 70px -40px color-mix(in srgb,var(--ac) 70%,transparent)}
+.card .desc{flex:1}
+.card .go{align-self:flex-start}
+
+.also{margin-top:clamp(56px,7vw,96px)}
+.also h3{font:400 clamp(28px,3vw,42px)/1 var(--fd);text-transform:uppercase}
+.also p{margin-top:12px;max-width:58ch;color:var(--soft)}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:clamp(12px,1.4vw,18px);margin-top:26px}
+.site{display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:150px;padding:22px 24px;border-radius:14px;border:1px solid var(--line);text-decoration:none;background:rgba(255,255,255,.02);transition:border-color .3s,background .3s,transform .3s}
+.site:hover{border-color:var(--lav);background:rgba(185,163,255,.07);transform:translateY(-3px)}
+.site .who{font:700 12px/1.3 var(--fm);letter-spacing:.18em;text-transform:uppercase;color:var(--lav)}
+.site .dom{font:400 clamp(22px,1.8vw,28px)/1.1 var(--fd);color:var(--ink)}
+.site .dom svg{display:inline-block;width:.6em;height:.6em;margin-left:.25em;vertical-align:.1em;color:var(--pink);transition:transform .3s}
+.site:hover .dom svg{transform:translate(3px,-3px)}
+
+/* ---------- close ---------- */
+.close{text-align:center;background:radial-gradient(60% 80% at 50% 100%,rgba(185,163,255,.16),rgba(185,163,255,0) 70%),var(--bg)}
+.close h2{font-size:clamp(40px,7vw,104px);line-height:.98}
+.close h2 span{color:var(--pink)}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:44px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font:500 15px/1 var(--fb);color:var(--soft);transition:border-color .25s,color .25s,background .25s}
+.links a:hover{border-color:var(--lav);color:var(--ink);background:rgba(185,163,255,.08)}
+footer{padding:28px var(--gut) 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font:400 13px/1.5 var(--fm);color:var(--mut)}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+
+@media (max-width:899px){
+  .bio .wrap{grid-template-columns:minmax(0,1fr)}
+  .portrait{position:relative;top:0;max-width:440px}
+  .feat{grid-template-columns:minmax(0,1fr)}
+  .art{max-width:300px;order:-1}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="mark" href="#top" aria-label="Maxximillian">MA<b>XX</b>IMILLIAN</a>
+  <p class="kick">Artist spotlight</p>
+</header>
+
+<section class="hero" id="top" aria-label="Maxximillian, in her words">
+  <picture class="hero-img">
+    <source srcset="images/spotlight/maxximillian-sculpted-gown.webp" type="image/webp">
+    <img src="images/spotlight/maxximillian-sculpted-gown.jpg" width="1408" height="768" fetchpriority="high" alt="Maxximillian in a sculpted grey gown with winged shoulders and a sweeping cape, photographed in black and white against a single spotlight.">
+  </picture>
+  <div class="copy">
+    <blockquote class="quote">
+      <p>The algorithm is pressuring you to be something that <span class="lav">it understands</span> rather than just your <span class="pnk">phenomenal self.</span></p>
+    </blockquote>
+    <p class="refuse"><span>I refuse.</span><i aria-hidden="true"></i></p>
+  </div>
+  <a class="cue" href="#bio">Scroll &mdash; the water's fine</a>
+</section>
+
+<main>
+  <section class="band bio" id="bio">
+    <div class="wrap">
+      <figure class="portrait">
+        <div class="frame">
+          <picture>
+            <source srcset="images/spotlight/maxximillian-hoodie.webp" type="image/webp">
+            <img src="images/spotlight/maxximillian-hoodie.jpg" width="660" height="880" loading="lazy" alt="Maxximillian in a grey hoodie, seated on the floor, looking straight into the camera.">
+          </picture>
+        </div>
+        <figcaption>Maxximillian. Artist, performer, software builder.</figcaption>
+      </figure>
+
+      <div>
+        <p class="label">The artist who builds</p>
+        <h2>She makes the art. Then she builds the machine that carries it.</h2>
+        <p class="lede">Maxximillian is an artist, performer and software builder. When a platform can't hold what she makes, she doesn't shrink the work. <em>She ships the platform.</em></p>
+        <div class="prose">
+          <p>She works under her own name and through <strong>BLAQQAT</strong>, her software imprint, where she designs and builds games, creator tools and augmented reality that carry her satire, her sound and her eye. Her games start from culture, not mechanics. <a href="https://mspetty.blaqqat.games">Ms. Petty</a> turns satire into a scoreboard. <a href="https://thatsbars.blaqqat.games">That's Bars</a> turns hip hop knowledge into a live gameshow. <strong>NightWalker 3D</strong> takes her world-building into a city after dark.</p>
+          <p>She builds stages for other artists, too. <a href="https://twentyx.artvision.today">TwentyX</a> gives the work the feed buries by morning an address of its own and a public opening. The infrastructure under it all is hers as well: she built <a href="https://brains.endodeca.vip">brains.endodeca.vip</a> and <a href="https://soul.endodeca.vip">soul.endodeca.vip</a> for ENDODECA, her music, along with <a href="https://galpha.art">galpha.art</a> and <a href="https://artivision.radio">artivision.radio</a>.</p>
+          <p>And every day there is <a href="https://abstractia.today">ABSTRACTIA</a>, her living series of art written in code. Her work has shown at Miami Art Week, NFT Japan, PepeFest and Sabet Stratosphere in Beijing.</p>
+        </div>
+        <p class="pull">The algorithm wants a version of her it can file. She keeps shipping <span>the original.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band build" id="build">
+    <div class="wrap">
+      <p class="label">The build</p>
+      <h2>Games, stages and the wiring underneath</h2>
+      <p class="intro">Designed by Maxximillian. Built by Maxximillian. Shipped.</p>
+
+      <article class="feat" aria-labelledby="petty-t">
+        <div>
+          <p class="k">BLAQQAT &middot; Arcade rail shooter</p>
+          <h3 class="ttl" id="petty-t">Ms. Petty</h3>
+          <p class="tag">Big Girly Pew Pew takes flight.</p>
+          <p class="desc">Ms. Petty leaves the 2D arcade for Petty Run, a 3D rail shooter flown in SuperKind Toy Co. vehicles across eleven worlds, from Genesis to Dragon. Players pop toxic positivity, catch what's real and dodge what's poison.</p>
+          <ul>
+            <li>Speed Round: 30 seconds, any ship, open to everyone.</li>
+            <li>SuperKind holders unlock Infinite, a run with no clock.</li>
+            <li>Every run ends in a roast and a Petty Report made for sharing.</li>
+          </ul>
+          <p class="say">Satire with a scoreboard, where owning the art changes the game.</p>
+          <a class="go" href="https://mspetty.blaqqat.games">Play at mspetty.blaqqat.games <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+        </div>
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 400 400">
+            <defs>
+              <radialGradient id="glo" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#ff2d9b" stop-opacity=".45"/>
+                <stop offset="1" stop-color="#ff2d9b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="200" cy="200" r="190" fill="url(#glo)"/>
+            <g class="ring a" fill="none" stroke="#ff8ccb" stroke-width="3">
+              <circle cx="200" cy="200" r="150" stroke-dasharray="28 16"/>
+            </g>
+            <g class="ring b" fill="none" stroke="#b9a3ff" stroke-width="2">
+              <circle cx="200" cy="200" r="112" stroke-dasharray="6 10"/>
+            </g>
+            <g stroke="#ffffff" stroke-width="3" stroke-linecap="round">
+              <path d="M200 40v60M200 300v60M40 200h60M300 200h60"/>
+            </g>
+            <circle cx="200" cy="200" r="64" fill="none" stroke="#ffffff" stroke-width="3"/>
+            <circle cx="200" cy="200" r="7" fill="#ff2d9b"/>
+            <circle class="zap" cx="200" cy="200" r="34" fill="none" stroke="#ff2d9b" stroke-width="6"/>
+            <g fill="rgba(185,163,255,.16)" stroke="#b9a3ff" stroke-width="2">
+              <circle class="bub" cx="92" cy="300" r="22"/>
+              <circle class="bub" cx="300" cy="318" r="16"/>
+              <circle class="bub" cx="330" cy="120" r="12"/>
+              <circle class="bub" cx="70" cy="140" r="14"/>
+              <circle class="bub" cx="246" cy="86" r="10"/>
+            </g>
+          </svg>
+        </div>
+      </article>
+
+      <div class="cards">
+        <article class="card" style="--ac:#ffd43b">
+          <p class="k">BLAQQAT &middot; Hip hop trivia XR</p>
+          <h3 class="ttl">That's Bars</h3>
+          <p class="tag">Hip hop trivia for the whole room.</p>
+          <p class="desc">Name the track, the rapper or the missing words, then bank the points or run it back for a bigger multiplier. Phones become the buzzers, the TV becomes the stage, and up to eight contestants play. The Queens World Tour leads with the women who ran the game.</p>
+          <a class="go" href="https://thatsbars.blaqqat.games">thatsbars.blaqqat.games <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+        </article>
+        <article class="card" style="--ac:#9d86ff">
+          <p class="k">3D world</p>
+          <h3 class="ttl">NightWalker 3D</h3>
+          <p class="tag">A city after dark, built to be walked.</p>
+          <p class="desc">Her world-building at city scale, in three dimensions, with the lights low and the streets open.</p>
+        </article>
+        <article class="card" style="--ac:#e6ddd2">
+          <p class="k">Presented by ArtVision</p>
+          <h3 class="ttl">TwentyX</h3>
+          <p class="tag">Twenty works. One post. A public exhibition.</p>
+          <p class="desc">An artist posts twenty images on X with #TwentyX, and the gallery turns that post into an exhibition anyone can open, no X account needed. The first eleven exhibitions brought 220 works online.</p>
+          <a class="go" href="https://twentyx.artvision.today">twentyx.artvision.today <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+        </article>
+        <article class="card" style="--ac:#ff2d78">
+          <p class="k">Daily practice</p>
+          <h3 class="ttl">ABSTRACTIA</h3>
+          <p class="tag">One work a day. 365 in the series.</p>
+          <p class="desc">Time-aware, location-aware art written in code. ABSTRACTIA notices the hour and the place, and ABSTRACTIANs own and control the works.</p>
+          <a class="go" href="https://abstractia.today">abstractia.today <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+        </article>
+      </div>
+
+      <div class="also">
+        <h3>Also built by Maxximillian</h3>
+        <p>The platforms underneath the work. She wrote them.</p>
+        <div class="sites">
+          <a class="site" href="https://brains.endodeca.vip"><span class="who">ENDODECA</span><span class="dom">brains.<wbr>endodeca.<wbr>vip<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span></a>
+          <a class="site" href="https://soul.endodeca.vip"><span class="who">ENDODECA</span><span class="dom">soul.<wbr>endodeca.<wbr>vip<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span></a>
+          <a class="site" href="https://galpha.art"><span class="who">Built and shipped</span><span class="dom">galpha.<wbr>art<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span></a>
+          <a class="site" href="https://artivision.radio"><span class="who">Built and shipped</span><span class="dom">artivision.<wbr>radio<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band close">
+    <div class="wrap">
+      <p class="label">Press and partnerships</p>
+      <h2>Talk to <span>Maxximillian</span></h2>
+      <div class="links">
+        <a href="https://maxximillian.art">maxximillian.art</a>
+        <a href="https://t.me/imaxximillian">t.me/imaxximillian</a>
+        <a href="https://x.com/maxximillian">X @maxximillian</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>&copy; 2026 Maxximillian</span>
+  <a href="https://abstractia.today">ABSTRACTIA &middot; abstractia.today</a>
+</footer>
+
+</body>
+</html>
