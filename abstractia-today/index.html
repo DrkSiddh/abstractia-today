@@ -140,6 +140,20 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 .throwback-label{font-family:var(--fm);font-size:24px;font-weight:700;letter-spacing:0.06em;color:var(--txt);text-transform:uppercase;margin-top:34px;padding-top:22px;border-top:2px solid var(--bdr)}
 .throwback-btn{font-family:var(--fm);font-size:24px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:18px 32px;background:rgba(4,4,7,0.7);color:var(--txt);border:2px solid var(--bdr);cursor:pointer;margin-top:14px;transition:border-color 0.2s,color 0.2s;line-height:1}
 .throwback-btn:hover{border-color:var(--mag);color:var(--mag)}
+/* a link to a work that isn't available: say so, and spin the wheel for another */
+#unavail{display:none;position:fixed;inset:0;z-index:45;overflow-y:auto;background:radial-gradient(ellipse at 50% 42%,rgba(155,93,229,0.18),transparent 62%),var(--void)}
+.uv-box{min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px max(28px,env(safe-area-inset-bottom))}
+.uv-head{font-family:var(--fd);font-size:clamp(64px,10vw,130px);letter-spacing:0.02em;line-height:0.86;margin-bottom:12px}
+.uv-head em{color:var(--mag);font-style:normal}
+.uv-sub{font-family:var(--fm);font-size:24px;font-weight:700;letter-spacing:0.05em;color:var(--txt);text-transform:uppercase;line-height:1.5;margin:0;max-width:820px}
+.uv-sub.soft{color:var(--mut)}
+.uv-wheel{width:min(76vw,40vh,400px);aspect-ratio:224/230;margin:22px auto 6px}
+.uv-wheel svg{display:block;width:100%;height:100%;cursor:pointer;filter:drop-shadow(0 18px 40px rgba(0,0,0,0.6))}
+.uv-pick{font-family:var(--fd);font-size:clamp(36px,4.6vw,56px);letter-spacing:0.03em;line-height:1;color:var(--gold);min-height:1em;margin:8px 0 20px}
+.uv-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.uv-row button:disabled{opacity:0.45;cursor:default;transform:none;box-shadow:none}
+.uv-today{margin-top:22px}
+@media (max-width:560px){.uv-head{font-size:64px}.uv-sub.soft{display:none}.uv-wheel{width:min(72vw,36vh);margin-top:16px}.uv-pick{font-size:32px;margin:6px 0 14px}}
 
 /* ============ SAVED SHEET ============ */
 #saved-sheet{display:none;position:fixed;inset:0;z-index:55;background:rgba(4,4,7,0.93);align-items:flex-end;justify-content:center}
@@ -280,6 +294,22 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
   </div>
 </div>
 
+<!-- ============ A WORK THAT ISN'T AVAILABLE ============ -->
+<div id="unavail" role="dialog" aria-modal="true" aria-labelledby="uvNo">
+  <div class="uv-box">
+    <div class="uv-head" id="uvNo">N&ordm; <em>&mdash;</em></div>
+    <p class="uv-sub">This work is unavailable to view at the moment.</p>
+    <p class="uv-sub soft" id="uvHint">Spin the wheel and land on another ABSTRACTIA.</p>
+    <div class="uv-wheel" id="uvWheel"></div>
+    <div class="uv-pick" id="uvPick">&nbsp;</div>
+    <div class="uv-row">
+      <button class="collect-btn" type="button" id="uvSpin" onclick="uvSpin()">Spin the wheel</button>
+      <button class="collect-btn" type="button" id="uvGo" onclick="uvGo()" style="display:none">Step inside &rarr;</button>
+    </div>
+    <span class="capture-skip uv-today" role="button" tabindex="0" onclick="uvToday()" onkeydown="if(event.key==='Enter')uvToday()">Or see today's ABSTRACTIA</span>
+  </div>
+</div>
+
 <!-- ============ TOP BAR ============ -->
 <div id="topbar">
   <div class="tb-left">
@@ -410,11 +440,19 @@ function getDayOfYear(){
 }
 
 // Resolve a ?w= deep link to a work number. Accepts a number (?w=45) or a
-// slug/title (?w=heartstrings). Returns null when absent or unmatched.
+// slug/title (?w=heartstrings), and the /w?=45 form the publish flow hands out.
+// Returns null when absent or unmatched; deepAsked keeps what the link asked for either way.
+let deepAsked=null;
+let landedOn=null;      // the work a ?w= link opened, while it is still the one on screen
+let uvWheel=null,uvPicked=null;
 function getDeepLink(){
   try{
-    const p=new URLSearchParams(location.search).get('w');
+    const q=new URLSearchParams(location.search);
+    let p=q.get('w');
+    if(p===null&&q.has(''))p=q.get('');
+    p=String(p||'').trim();
     if(!p)return null;
+    deepAsked=p;
     if(/^\d+$/.test(p))return parseInt(p,10);
     const s=decodeURIComponent(p).toLowerCase();
     const hit=works.find(function(w){
@@ -492,11 +530,17 @@ async function boot(){
     if(di>=0){
       sessionStorage.setItem(ENTERED_KEY,'1'); // arrived from a link with intent — skip the entry gate
       prepareEntry();
+      landedOn=works[di].number;
       showWork(di,false);
       return;
     }
   }
+  // the link named a work that isn't published (yet): say so, and offer the wheel
+  if(deepAsked!==null){showUnavailable(deepAsked);return;}
+  bootToday();
+}
 
+function bootToday(){
   const todayWork=works.find(w=>w.number===today);
   if(!todayWork){showNoWork();return;}
 
@@ -527,6 +571,7 @@ function prepareEntry(){
 function showWork(idx,initial){
   const w=works[idx];
   if(!w)return;
+  if(w.number!==landedOn)landedOn=null;
   currentIdx=idx;
   currentNumber=w.number;
   setMode('stage',true);
@@ -1246,6 +1291,7 @@ function workMissing(){
   missing.add(w.number);
   const frame=document.getElementById('art-frame');
   frame.onload=null;frame.src='about:blank';
+  if(landedOn===w.number){hideGate();showUnavailable(w.number);return;}
   if(w.number===today){hideGate();showNoWork();return;}
   let next=nearestPlayable(currentIdx,travel);
   if(next<0)next=nearestPlayable(currentIdx,-travel);
@@ -1257,6 +1303,155 @@ window.addEventListener('message',function(e){
   const frame=document.getElementById('art-frame');
   if(e.data&&e.data.abx==='work-missing'&&frame&&e.source===frame.contentWindow)workMissing();
 });
+
+/* ---------- A WORK THAT ISN'T AVAILABLE ----------
+   A link to a work that isn't published yet (or whose file didn't open) lands here, not on an error:
+   the work is unavailable to view at the moment, and a wheel picks another from the works that are. */
+/* ABSTRACTIA wheel: abxWheel(box, pool, look) draws a wheel of works into box and returns { el, spin, stop }.
+   pool: [{ n, title }]. The wheel drifts slowly while it waits. A spin speeds up gently, turns three times and
+   settles over about eight seconds; for visitors who ask for less motion it simply turns to the pick.
+   Any work in the pool can come up: the pick is written onto the segment furthest from the pointer before it
+   comes round, so the wheel shows 24 works at a time but chooses from all of them. */
+function abxWheel(box, pool, look) {
+  var NS = 'http://www.w3.org/2000/svg', R = 100, SEG = Math.min(24, pool.length), STEP = 360 / SEG;
+  var still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var el = function (tag, at, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in at) e.setAttribute(k, at[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  var pt = function (deg, r) { var a = (deg - 90) * Math.PI / 180; return (r * Math.cos(a)).toFixed(2) + ' ' + (r * Math.sin(a)).toFixed(2); };
+  var mix = pool.slice(), i, j, t;
+  for (i = mix.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = mix[i]; mix[i] = mix[j]; mix[j] = t; }
+  var on = mix.slice(0, SEG), segs = [], nums = [];
+  var svg = el('svg', { viewBox: '-112 -118 224 230', role: 'img', 'aria-label': 'A wheel of ABSTRACTIA works', style: 'letter-spacing:0;text-transform:none' });
+  var turn = el('g', {}, svg);
+  for (i = 0; i < SEG; i++) {
+    var c = i * STEP;
+    segs.push(el('path', {
+      d: 'M0 0 L' + pt(c - STEP / 2, R) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(c + STEP / 2, R) + ' Z',
+      fill: look.fill(on[i], i), stroke: look.line, 'stroke-width': 0.6,
+      style: 'fill-opacity:' + look.dim + ';transition:fill-opacity .9s ease'
+    }, turn));
+    nums.push(el('text', {
+      transform: 'rotate(' + c + ') translate(0 ' + (-R * 0.78) + ')', 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      fill: look.ink, 'font-size': SEG > 16 ? 8.5 : 10, 'font-family': look.font, 'font-weight': 700, 'letter-spacing': 0
+    }, turn));
+    nums[i].textContent = on[i].n;
+  }
+  el('circle', { r: R + 1.5, fill: 'none', stroke: look.accent, 'stroke-opacity': 0.55, 'stroke-width': 1.2 }, svg);
+  el('circle', { r: 21, fill: look.hub, stroke: look.accent, 'stroke-width': 1.2 }, svg);
+  var hub = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: look.accent, 'font-size': 7.5, 'font-family': look.font, 'font-weight': 700, 'letter-spacing': 1.2 }, svg);
+  hub.textContent = 'SPIN';
+  el('path', { d: 'M0 -95 L-7.5 -112 L7.5 -112 Z', fill: look.accent, stroke: look.hub, 'stroke-width': 1 }, svg);
+  box.appendChild(svg);
+
+  // speed rises over the first 12% of a spin, then falls away smoothly to a stop
+  var A = 0.12, AREA = A / 2 + (1 - A) / 3;
+  var ease = function (u) { return u >= 1 ? 1 : (u < A ? u * u / (2 * A) : A / 2 + (1 - A) / 3 * (1 - Math.pow((1 - u) / (1 - A), 3))) / AREA; };
+  var angle = Math.random() * 360, spinning = false, alive = true, last = 0, lit = -1;
+  var from = 0, span = 0, t0 = 0, dur = 1, landed = null;
+  var loop = function (now) {
+    if (!alive) return;
+    if (spinning) {
+      var u = Math.min(1, (now - t0) / dur);
+      angle = from + span * ease(u);
+      if (u >= 1) { spinning = false; landed(); }
+    } else if (last && !still) angle += Math.min(0.1, (now - last) / 1000) * 4;   // a slow drift while it waits
+    last = now;
+    turn.setAttribute('transform', 'rotate(' + (angle % 360).toFixed(3) + ')');
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  function spin(onLand) {
+    if (spinning || !SEG) return false;
+    if (lit >= 0) { segs[lit].style.fillOpacity = look.dim; lit = -1; }
+    var pick = pool[Math.floor(Math.random() * pool.length)], k = -1, i;
+    for (i = 0; i < SEG; i++) if (on[i].n === pick.n) k = i;
+    if (k < 0) {
+      var far = -1;
+      for (i = 0; i < SEG; i++) {
+        var p = ((i * STEP + angle) % 360 + 360) % 360, d = Math.min(p, 360 - p);
+        if (d > far) { far = d; k = i; }
+      }
+      var swap = function () { on[k] = pick; nums[k].textContent = pick.n; segs[k].setAttribute('fill', look.fill(pick, k)); };
+      if (still) swap(); else setTimeout(swap, 450);   // once the wheel is moving, so nobody sees the number change
+    }
+    var jitter = (Math.random() - 0.5) * STEP * 0.5;
+    var delta = ((-k * STEP + jitter - angle) % 360 + 360) % 360;
+    from = angle; span = delta + (still ? 0 : 1080); dur = still ? 900 : 8000; t0 = performance.now();
+    landed = function () { lit = k; segs[k].style.fillOpacity = look.bright; if (onLand) onLand(pick); };
+    spinning = true;
+    return true;
+  }
+  return { el: svg, spin: spin, stop: function () { alive = false; } };
+}
+function showUnavailable(asked){
+  const a=String(asked);
+  const head=document.getElementById('uvNo');
+  if(/^\d+$/.test(a)){head.innerHTML='N&ordm; <em></em>';head.querySelector('em').textContent=String(parseInt(a,10));}
+  else head.textContent=a.replace(/[-_]+/g,' ').toUpperCase();
+  ['stage','bottomhud','no-work'].forEach(function(id){document.getElementById(id).style.display='none';});
+  document.getElementById('start-gate').style.display='none';
+  if(uvWheel){uvWheel.stop();uvWheel=null;}
+  const holder=document.getElementById('uvWheel');holder.innerHTML='';
+  uvPicked=null;
+  document.getElementById('uvPick').innerHTML='&nbsp;';
+  document.getElementById('uvGo').style.display='none';
+  const spinBtn=document.getElementById('uvSpin');
+  spinBtn.disabled=false;spinBtn.textContent='Spin the wheel';spinBtn.className='collect-btn';
+  const pool=works.map(function(w,i){return i;}).filter(playable).filter(function(i){return String(works[i].number)!==a;}).map(function(i){
+    const w=works[i];
+    return {n:w.number,i:i,title:(w.title&&w.title!=='TBA')?w.title:('ABSTRACTIA '+w.numeral)};
+  });
+  const many=pool.length>1;
+  holder.style.display=many?'':'none';
+  spinBtn.style.display=many?'':'none';
+  document.getElementById('uvHint').style.display=many?'':'none';
+  if(many){
+    uvWheel=abxWheel(holder,pool,{
+      fill:function(w){return TILE_PAL[w.n%TILE_PAL.length][0];},dim:0.3,bright:0.9,
+      ink:'#fff',line:'#040407',accent:'#FF2D78',hub:'#040407',font:"'Space Mono',monospace"
+    });
+    uvWheel.el.addEventListener('click',uvSpin);
+  }
+  document.getElementById('unavail').style.display='block';
+  document.getElementById('loader').classList.add('gone');
+}
+function uvSpin(){
+  if(!uvWheel)return;
+  const started=uvWheel.spin(function(p){
+    uvPicked=p;
+    document.getElementById('uvPick').textContent='N\u00ba '+p.n+' \u00b7 '+p.title;
+    const go=document.getElementById('uvGo');go.style.display='';go.focus();
+    const sb=document.getElementById('uvSpin');sb.disabled=false;sb.textContent='Spin again';sb.className='link-btn';
+  });
+  if(!started)return;
+  document.getElementById('uvGo').style.display='none';
+  document.getElementById('uvPick').innerHTML='&nbsp;';
+  document.getElementById('uvSpin').disabled=true;
+}
+function closeUnavailable(){
+  document.getElementById('unavail').style.display='none';
+  if(uvWheel){uvWheel.stop();uvWheel=null;}
+}
+function uvGo(){
+  if(!uvPicked)return;
+  const p=uvPicked;
+  closeUnavailable();
+  try{history.replaceState(null,'',location.pathname.replace(/\/w\/?$/,'/')+'?w='+p.n);}catch(e){}
+  sessionStorage.setItem(ENTERED_KEY,'1');
+  prepareEntry();
+  landedOn=p.n;
+  showWork(p.i,false);
+}
+function uvToday(){
+  closeUnavailable();
+  try{history.replaceState(null,'',location.pathname.replace(/\/w\/?$/,'/'));}catch(e){}
+  bootToday();
+}
 
 /* ---------- INFO MODAL ---------- */
 function openInfo(){document.getElementById('info-modal').classList.add('open');}
