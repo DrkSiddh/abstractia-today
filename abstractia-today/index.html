@@ -197,6 +197,28 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 .modal-body-text{font-size:24px;color:var(--mut);line-height:1.6}
 .modal-body-text strong{color:var(--txt);font-weight:700}
 
+/* ============ ABOUT THE ARTIST ============ */
+/* The spotlight lives at about.maxximillian.art; this frames it so there is one page to keep current. */
+#artist-modal{display:none;position:fixed;inset:0;z-index:62;background:rgba(4,4,7,0.95);align-items:center;justify-content:center;padding:22px}
+#artist-modal.open{display:flex}
+.artist-box{position:relative;width:min(96vw,1240px);height:min(90vh,900px);background:var(--surf);border:2px solid var(--bdr);display:flex;flex-direction:column}
+.artist-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px 10px 20px;border-bottom:2px solid var(--bdr);flex:none}
+.artist-bar-title{font-family:var(--fm);font-size:24px;font-weight:700;letter-spacing:0.07em;color:var(--mag);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist-bar-actions{display:flex;align-items:center;gap:6px;flex:none}
+.artist-ext{font-family:var(--fm);font-size:22px;font-weight:700;color:var(--mut);text-decoration:none;padding:8px 10px}
+.artist-ext:hover{color:var(--mag)}
+.artist-bar .modal-close{position:static;padding:0 6px}
+#artist-frame{flex:1;width:100%;border:none;display:block;background:#0B0713}
+@media (max-width:620px){
+  #artist-modal{padding:0}
+  .artist-box{width:100vw;height:100%;height:100dvh;border:none}
+  .artist-ext .lbl,.tb-artist .lbl{display:none}
+  /* four buttons in one row on a phone */
+  .tb-left{padding:10px 12px 14px}
+  .tb-controls{gap:8px}
+  .tb-controls .tb-btn{padding:0 12px;min-width:52px}
+}
+
 /* ============ TINY RECEIPT ============ */
 #receipt{position:fixed;left:50%;bottom:140px;transform:translateX(-50%) translateY(14px);z-index:70;display:flex;align-items:center;gap:12px;padding:18px 26px;background:var(--surf);border:3px solid var(--grn);color:var(--txt);font-family:var(--fm);font-size:24px;font-weight:700;letter-spacing:0.05em;opacity:0;pointer-events:none;transition:opacity 0.3s,transform 0.3s;max-width:92vw}
 #receipt.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -231,6 +253,218 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
   .wh-row .collect-btn{flex:1;justify-content:center;padding:16px 12px}
   .wh-row .save-btn{padding:16px 18px}
 }
+
+/* =========================================================
+   WINTER EDITION — glacial glass, liquid silver, snowfall
+   Everything below restyles; nothing above it is removed, so
+   pulling this block out returns the site to its old skin.
+   ========================================================= */
+:root{
+  --void:#030812;--surf:#0A1424;--surf2:#0F1C30;
+  --txt:#F4FAFF;--mut:rgba(226,240,255,0.74);
+  --ice:#DDF3FF;--ice2:#9FDCFF;--glacier:#5CB8F2;--frostline:rgba(214,238,255,0.38);
+  --bdr:rgba(214,238,255,0.26);
+  --chrome:linear-gradient(135deg,#ffffff 0%,#aebccb 18%,#f7fbff 34%,#7d8ea2 52%,#eef5fb 70%,#9aa9b9 86%,#ffffff 100%);
+  --ice-fill:linear-gradient(150deg,rgba(226,244,255,0.20) 0%,rgba(150,205,245,0.09) 46%,rgba(90,150,220,0.06) 100%);
+  --ice-shadow:inset 0 1px 0 rgba(255,255,255,0.62),inset 0 -1px 0 rgba(140,200,250,0.22),inset 0 0 22px rgba(180,225,255,0.10),0 14px 44px rgba(0,8,26,0.55);
+  --r-panel:22px;--r-pill:999px;
+}
+body{background:var(--void)}
+
+/* ---- the material: frosted ice with a polished silver rim ---- */
+.tb-left,.tb-btn,.collect-btn,.link-btn,.save-btn,.icon-btn,.arrow-btn,.day-counter,.work-label,
+.sg-cta,.sg-inner,.notify-input,.notify-btn,.throwback-btn,.sheet-box,.sheet-cta,.capture-input,.capture-btn,
+.modal-box,.artist-box,.key-chip,#receipt,.wh-dock,.uv-plate,.no-work-content{position:relative}
+.tb-btn,.link-btn,.save-btn,.icon-btn,.arrow-btn,.day-counter,.throwback-btn,.sheet-cta.ghost,.notify-input,.capture-input,.key-chip,.hud-tab,.work-label{
+  background:var(--ice-fill);border:1px solid var(--frostline);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:var(--ice-shadow);color:var(--txt);
+}
+.ice-rim::before,.tb-btn::before,.link-btn::before,.save-btn::before,.icon-btn::before,.arrow-btn::before,.collect-btn::before,
+.sg-cta::before,.notify-btn::before,.throwback-btn::before,.sheet-cta::before,.capture-btn::before,.sheet-box::before,
+.modal-box::before,.artist-box::before,.wh-dock::before,.sg-inner::before,.tb-left::before,.uv-plate::before,.no-work-content::before,#receipt::before{
+  content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:var(--chrome);background-size:220% 220%;background-position:var(--sheen,30%) 50%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  opacity:0.75;transition:background-position 0.8s cubic-bezier(0.2,0.8,0.2,1),opacity 0.3s;
+}
+.tb-btn:hover::before,.link-btn:hover::before,.save-btn:hover::before,.icon-btn:hover::before,.arrow-btn:hover::before,
+.collect-btn:hover::before,.sg-cta:hover::before,.notify-btn:hover::before,.throwback-btn:hover::before,.sheet-cta:hover::before,
+.capture-btn:hover::before{--sheen:90%;opacity:1}
+
+/* pills */
+.tb-btn,.link-btn,.save-btn,.icon-btn,.collect-btn,.sg-cta,.throwback-btn,.notify-btn,.sheet-cta,.capture-btn,.hud-tab{border-radius:var(--r-pill)}
+.arrow-btn{border-radius:50%}
+.day-counter{border-radius:var(--r-pill)}
+.tb-btn:hover,.link-btn:hover,.save-btn:hover,.icon-btn:hover,.arrow-btn:hover,.throwback-btn:hover,.sheet-cta.ghost:hover{
+  border-color:rgba(235,248,255,0.8);color:#fff;
+  background:linear-gradient(150deg,rgba(236,248,255,0.32),rgba(150,210,250,0.14));
+  box-shadow:inset 0 1px 0 #fff,inset 0 0 26px rgba(190,232,255,0.22),0 0 0 4px rgba(159,220,255,0.12),0 16px 44px rgba(0,8,26,0.6);
+}
+.tb-btn.on,.save-btn.saved{border-color:#fff;color:#04101f;background:linear-gradient(140deg,#f6fbff 0%,#cfe2f2 40%,#9db4c9 62%,#eef6fc 100%);box-shadow:inset 0 1px 0 #fff,0 0 24px rgba(159,220,255,0.45)}
+.tb-btn.on:hover,.save-btn.saved:hover{color:#04101f;background:linear-gradient(140deg,#ffffff 0%,#dbeaf6 40%,#aec3d6 62%,#ffffff 100%)}
+.tb-btn:disabled:hover{background:var(--ice-fill);border-color:var(--frostline);color:var(--txt);box-shadow:var(--ice-shadow)}
+.arrow-btn:disabled:hover{background:var(--ice-fill);border-color:var(--frostline);color:var(--txt);box-shadow:var(--ice-shadow)}
+
+/* the primary action: a bar of liquid silver */
+.collect-btn,.sg-cta,.notify-btn,.capture-btn,.sheet-cta:not(.ghost){
+  background:linear-gradient(140deg,#ffffff 0%,#d9e7f3 22%,#a9bccd 44%,#f4f9fd 62%,#b8c9d8 82%,#eaf3fa 100%);
+  background-size:200% 200%;background-position:0% 50%;
+  color:#04101f;border:none;text-shadow:0 1px 0 rgba(255,255,255,0.7);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 6px rgba(70,100,130,0.35),0 10px 34px rgba(120,200,255,0.25);
+  transition:transform 0.16s,box-shadow 0.25s,background-position 0.7s cubic-bezier(0.2,0.8,0.2,1);
+}
+.collect-btn:hover,.sg-cta:hover,.notify-btn:hover,.capture-btn:hover,.sheet-cta:not(.ghost):hover{
+  opacity:1;background-position:100% 50%;transform:translateY(-2px);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 6px rgba(70,100,130,0.3),0 0 0 4px rgba(159,220,255,0.18),0 16px 46px rgba(120,200,255,0.45);
+}
+
+/* ---- top bar ---- */
+.tb-left{border-radius:0 0 var(--r-panel) 0;background:linear-gradient(140deg,rgba(6,16,32,0.72) 0%,rgba(10,26,48,0.46) 70%,rgba(20,40,70,0.30) 100%);
+  -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:var(--ice-shadow);margin:-14px 0 0 -22px;padding:22px 22px 16px 26px}
+.tb-left::before{opacity:0.5}
+.tb-logo{background:linear-gradient(180deg,#ffffff 0%,#e8f5ff 45%,#9fb4c8 52%,#ffffff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(120,200,255,0.35))}
+.tb-logo em{color:var(--mag);-webkit-text-fill-color:var(--mag)}
+.tb-sound svg{width:26px;height:26px;display:block}
+.tb-sound .wv{transition:opacity 0.25s}
+.tb-sound[aria-pressed="false"] .wv{opacity:0}
+.tb-sound[aria-pressed="false"] .x{opacity:1}
+.tb-sound .x{opacity:0;transition:opacity 0.25s}
+@media(max-width:620px){.tb-left{margin:-12px 0 0 -16px;padding:18px 14px 14px 18px}}
+
+/* ---- stage HUD ---- */
+#bottomhud{background:linear-gradient(to top,rgba(3,8,18,0.92) 0%,rgba(6,16,32,0.6) 52%,transparent 100%)}
+.work-label{border-radius:14px;border-left:1px solid var(--frostline);padding:10px 18px;color:#fff}
+.work-title,.wh-title,.no-work-headline,.uv-head,.sheet-title,.modal-title,.capture-q,.sg-logo{
+  color:#fff;text-shadow:0 1px 0 rgba(255,255,255,0.35),0 0 18px rgba(130,205,255,0.35),0 6px 26px rgba(0,6,20,0.85)}
+.work-sub{color:var(--mut);text-shadow:0 2px 12px rgba(0,6,20,0.9)}
+.hud-tab{border-left:1px solid var(--frostline);border-radius:0 18px 18px 0;color:#fff}
+.hud-tab:hover{color:#fff;background:linear-gradient(150deg,rgba(236,248,255,0.32),rgba(150,210,250,0.14))}
+
+/* ---- backdrop + snow (both stay out of the way of every tap and drag) ---- */
+#bg-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;opacity:0;transition:opacity 0.8s ease;display:block}
+#bg-canvas.on{opacity:1}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:42;pointer-events:none;display:block}
+#no-work{background:transparent}
+#no-work canvas{display:none}
+
+/* ---- the Get Abstract door: a pane of ice over the work ---- */
+#start-gate{background:radial-gradient(ellipse at 50% 45%,rgba(120,190,255,0.10),rgba(3,8,18,0.55) 70%);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3) brightness(0.8);backdrop-filter:blur(16px) saturate(1.3) brightness(0.8)}
+.sg-inner{max-width:min(92vw,1000px);padding:46px 54px 40px;border-radius:30px;background:var(--ice-fill);box-shadow:var(--ice-shadow),0 40px 120px rgba(0,8,26,0.6);
+  -webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5)}
+.sg-logo em{color:var(--mag)}
+.sg-welcome,.sg-hint{color:var(--ice)}
+.sg-info{border-bottom:2px solid var(--ice2)}
+.sg-info:hover{color:var(--ice2)}
+@media(max-width:620px){.sg-inner{padding:32px 22px 28px}}
+
+/* ---- no work yet ---- */
+#no-work{padding-top:max(170px,12vh);overflow-y:auto;justify-content:safe center}
+.no-work-headline{font-size:clamp(56px,8.4vw,124px)}
+.no-work-content{padding:34px 40px 30px;border-radius:30px;background:linear-gradient(150deg,rgba(10,24,44,0.42),rgba(6,14,28,0.22));
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:var(--ice-shadow)}
+.no-work-headline em,.uv-head em{color:var(--ice2);text-shadow:0 0 30px rgba(159,220,255,0.6)}
+.notify-form{gap:10px}
+.notify-input{border-radius:var(--r-pill);border-right:1px solid var(--frostline)}
+.notify-input:focus,.capture-input:focus{border-color:#fff;box-shadow:var(--ice-shadow),0 0 0 4px rgba(159,220,255,0.2)}
+.notify-success{color:var(--ice2)}
+.throwback-label{border-top:1px solid var(--frostline)}
+@media(max-width:620px){.no-work-content{padding:26px 16px}#no-work{padding-top:150px}}
+
+/* ---- the wheel, restyled, still the same wheel ---- */
+#unavail{background:radial-gradient(ellipse at 50% 42%,rgba(120,190,255,0.14),transparent 62%),rgba(3,8,18,0.42)}
+.uv-plate{display:flex;flex-direction:column;align-items:center;padding:30px 34px;border-radius:30px;background:linear-gradient(150deg,rgba(10,24,44,0.5),rgba(6,14,28,0.3));
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:var(--ice-shadow);max-width:min(94vw,900px)}
+.uv-wheel svg{filter:drop-shadow(0 0 22px rgba(159,220,255,0.35)) drop-shadow(0 18px 40px rgba(0,6,20,0.7))}
+.uv-pick{color:var(--ice2);text-shadow:0 0 22px rgba(159,220,255,0.55)}
+@media (max-width:560px){.uv-plate{padding:20px 12px}}
+
+/* ---- your collection, info, about the artist ---- */
+#saved-sheet,#info-modal,#artist-modal{background:rgba(3,8,18,0.55);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2)}
+.sheet-box,.modal-box,.artist-box{border:none;border-radius:var(--r-panel);
+  background:linear-gradient(155deg,rgba(28,52,84,0.78) 0%,rgba(10,22,42,0.82) 55%,rgba(6,14,28,0.86) 100%);
+  -webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.5),inset 0 0 40px rgba(160,215,255,0.08),0 40px 120px rgba(0,6,20,0.7)}
+.sheet-box{border-radius:var(--r-panel) var(--r-panel) 0 0}
+.artist-box{overflow:hidden}
+.artist-bar{border-bottom:1px solid var(--frostline);background:linear-gradient(180deg,rgba(220,240,255,0.10),transparent)}
+.artist-bar-title,.modal-sub{color:var(--ice2)}
+.artist-ext:hover,.modal-close:hover,.si-x:hover,.capture-skip:hover{color:var(--ice2)}
+.saved-empty{border-top:1px solid var(--frostline);border-bottom:1px solid var(--frostline)}
+.saved-item{border-bottom:1px solid var(--frostline)}
+.si-num{color:var(--ice2)}
+.capture-row{gap:10px}
+.capture-input{border-radius:var(--r-pill);border-right:1px solid var(--frostline)!important}
+.key-chip{border-radius:12px}
+#receipt{border:none;border-radius:var(--r-pill);background:linear-gradient(150deg,rgba(28,52,84,0.85),rgba(8,18,36,0.88));
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:var(--ice-shadow)}
+.receipt-check{background:linear-gradient(140deg,#fff,#9fdcff);color:#04101f}
+
+/* ---- loader ---- */
+#loader{background:radial-gradient(ellipse at 50% 50%,#0B1A30 0%,#030812 70%)}
+.loader-logo{background:linear-gradient(180deg,#fff 0%,#dff2ff 45%,#9fb4c8 52%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.loader-logo em{-webkit-text-fill-color:var(--mag)}
+
+/* =========================================================
+   THE LIVING ARCHIVE, WINTER: a curved arc of ice panels
+   ========================================================= */
+#wall{background:transparent}
+#wall-cam{perspective:1400px}
+.tile{border:none;border-radius:20px;overflow:hidden;
+  background:linear-gradient(150deg,var(--g1) 0%,var(--g2) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.55),inset 0 0 0 1px rgba(220,240,255,0.18),0 30px 80px rgba(0,6,20,0.7);
+  transition:box-shadow 0.4s ease}
+/* thick-cut frost over the colour, so every panel reads as a slab of ice */
+.tile::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:
+    linear-gradient(160deg,rgba(255,255,255,0.34) 0%,rgba(255,255,255,0.08) 26%,rgba(255,255,255,0) 50%,rgba(170,220,255,0.10) 78%,rgba(255,255,255,0.22) 100%),
+    radial-gradient(120% 80% at 50% 120%,rgba(3,10,24,0.55),transparent 60%);
+  mix-blend-mode:screen}
+/* the specular glint, steered by the cursor on the lit panel */
+.tile::after{content:'';position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:inherit;padding:1.6px;
+  background:
+    conic-gradient(from var(--ang,200deg) at 50% 50%,rgba(255,255,255,0.95),rgba(150,170,190,0.35) 18%,rgba(255,255,255,0.85) 34%,rgba(110,130,150,0.3) 55%,rgba(255,255,255,0.9) 72%,rgba(140,160,180,0.35) 88%,rgba(255,255,255,0.95));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0.55}
+.tile .tile-glint{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity 0.4s;
+  background:radial-gradient(60% 50% at var(--mx,30%) var(--my,20%),rgba(255,255,255,0.36),rgba(200,235,255,0.10) 40%,transparent 70%);mix-blend-mode:screen}
+.tile.focus{border:none;box-shadow:inset 0 1px 0 rgba(255,255,255,0.8),0 0 0 1px rgba(235,248,255,0.5),0 0 70px var(--glow,rgba(159,220,255,0.45)),0 40px 100px rgba(0,6,20,0.8)}
+.tile.focus::after{opacity:1}
+.tile.focus .tile-glint{opacity:1}
+.tile-poster{padding:clamp(18px,2.4vw,30px)}
+.tile-num{font-size:clamp(64px,8vw,150px);color:rgba(255,255,255,0.94);text-shadow:0 1px 0 rgba(255,255,255,0.6),0 8px 30px rgba(0,8,24,0.45);
+  -webkit-text-stroke:1px rgba(255,255,255,0.35)}
+.tile-title{font-size:clamp(28px,2.6vw,46px);text-shadow:0 3px 16px rgba(0,8,24,0.8)}
+/* inactive panels carry one mark, the numeral; the lit one adds its title and day */
+.tile:not(.focus) .tile-foot{opacity:0;transform:translateY(12px)}
+.tile .tile-foot{transition:opacity 0.35s ease,transform 0.35s ease}
+.tile-day{border-radius:var(--r-pill);background:rgba(3,10,24,0.45);border:1px solid rgba(220,240,255,0.45);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:8px 14px}
+.tile-badge{border-radius:var(--r-pill);background:linear-gradient(140deg,#fff,#bfe6ff);color:#04101f;box-shadow:0 0 18px rgba(159,220,255,0.6)}
+.tile-saved{color:#fff;text-shadow:0 0 14px rgba(159,220,255,0.9)}
+
+/* the dock: meta above title, a clean stack that never collides */
+#wall-hud{background:linear-gradient(to top,rgba(3,8,18,0.7),rgba(3,8,18,0.3) 60%,transparent);padding:0 22px max(18px,env(safe-area-inset-bottom))}
+.wh-dock{display:inline-flex;flex-direction:column;align-items:flex-start;gap:14px;max-width:min(100%,1180px);
+  padding:20px 24px 22px;border-radius:var(--r-panel);pointer-events:auto;
+  background:linear-gradient(150deg,rgba(28,52,84,0.55),rgba(6,16,32,0.55));
+  -webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:var(--ice-shadow)}
+.wh-text{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;max-width:100%}
+.wh-meta{margin:0;color:var(--ice2);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wh-title{margin:0;line-height:0.95;max-width:100%}
+.wall-hint{border:none;border-radius:var(--r-panel);background:linear-gradient(150deg,rgba(28,52,84,0.7),rgba(6,16,32,0.75));
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:var(--ice-shadow);top:auto;bottom:calc(var(--dock-h,230px) + 20px);transform:translateX(-50%)}
+@media (max-width:620px){
+  #wall-hud{padding:0 10px max(10px,env(safe-area-inset-bottom))}
+  .wh-dock{display:flex;gap:10px;padding:14px 14px 14px;width:100%}
+  .wh-text{gap:4px}
+  .wall-hint{width:92vw;padding:16px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tile .tile-foot,.tile::before,.tile::after{transition:none}
+}
 </style>
 </head>
 <body>
@@ -243,21 +477,26 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
     allow="xr-spatial-tracking; fullscreen; autoplay; display-capture; camera; microphone; clipboard-write; gyroscope; accelerometer"></iframe>
 </div>
 
+<!-- ============ BACKDROP: waves and lines, and the snow ============ -->
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+
 <!-- ============ 3D ARCHIVE WALL ============ -->
 <div id="wall">
   <div id="wall-cam"><div id="wall-world"></div></div>
 </div>
 <div class="wall-hint" id="wallHint">Drag or use the arrows to travel the living archive<br>Click a work to light it · click again to enter</div>
-<div id="wall-hud">
-  <div class="wh-meta" id="whMeta">The living archive</div>
-  <div class="wh-title" id="whTitle">&mdash;</div>
+<div id="wall-hud"><div class="wh-dock">
+  <div class="wh-text">
+    <div class="wh-meta" id="whMeta">The living archive</div>
+    <div class="wh-title" id="whTitle">&mdash;</div>
+  </div>
   <div class="wh-row">
     <button class="collect-btn" onclick="enterFocused()">Enter&nbsp;<span class="wh-lbl">this work&nbsp;</span>&rarr;</button>
     <button class="link-btn wh-back" onclick="setMode('stage')">Back to today</button>
     <button class="save-btn" id="wallSaveBtn" onclick="toggleBookmark(wallFocusNumber())" aria-label="Save"><span>&#9825;</span><span class="wh-lbl"> Save</span></button>
     <button class="save-btn" onclick="downloadBrochure(wallFocusNumber())" aria-label="Brochure"><span>&#8615;</span><span class="wh-lbl"> Brochure</span></button>
   </div>
-</div>
+</div></div>
 
 <!-- ============ START GATE ============ -->
 <div id="start-gate">
@@ -272,7 +511,6 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 
 <!-- ============ NO WORK TODAY ============ -->
 <div id="no-work">
-  <canvas id="bg-canvas"></canvas>
   <div class="no-work-content">
     <div class="no-work-headline">Day <em id="noWorkDay">&mdash;</em><br>is coming.</div>
     <p class="no-work-sub">Today's ABSTRACTIA hasn't dropped yet.<br>Be the first to know when it does.</p>
@@ -296,7 +534,7 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 
 <!-- ============ A WORK THAT ISN'T AVAILABLE ============ -->
 <div id="unavail" role="dialog" aria-modal="true" aria-labelledby="uvNo">
-  <div class="uv-box">
+  <div class="uv-box"><div class="uv-plate">
     <div class="uv-head" id="uvNo">N&ordm; <em>&mdash;</em></div>
     <p class="uv-sub">This work is unavailable to view at the moment.</p>
     <p class="uv-sub soft" id="uvHint">Spin the wheel and land on another ABSTRACTIA.</p>
@@ -307,8 +545,10 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
       <button class="collect-btn" type="button" id="uvGo" onclick="uvGo()" style="display:none">Step inside &rarr;</button>
     </div>
     <span class="capture-skip uv-today" role="button" tabindex="0" onclick="uvToday()" onkeydown="if(event.key==='Enter')uvToday()">Or see today's ABSTRACTIA</span>
-  </div>
+  </div></div>
 </div>
+
+<canvas id="snow" aria-hidden="true"></canvas>
 
 <!-- ============ TOP BAR ============ -->
 <div id="topbar">
@@ -318,6 +558,8 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
       <button class="tb-btn" id="wallToggle" onclick="toggleMode()" title="The living archive" disabled>Timeline</button>
       <button class="tb-btn" id="savedToggle" onclick="openSaved()" title="Your collection"><span>&#9825;</span><span class="cnt" id="savedCount"></span></button>
       <button class="tb-btn" onclick="openInfo()" title="How to interact">&#9432;</button>
+      <button class="tb-btn tb-artist" onclick="openArtist()" title="About the artist" aria-label="About the artist"><span class="lbl">About the artist</span><span aria-hidden="true">&#9733;</span></button>
+      <button class="tb-btn tb-sound" id="soundToggle" onclick="toggleSound()" title="Sound on" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none"/><path class="wv" d="M15.5 9a4 4 0 0 1 0 6"/><path class="wv" d="M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     </div>
   </div>
 </div>
@@ -388,6 +630,20 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
       <input class="capture-input" type="text" id="giftNote" placeholder="Add a note (optional)" style="margin-top:10px;border-right:2px solid var(--bdr);width:100%">
       <div class="capture-skip" onclick="resetCapture()">back</div>
     </div>
+  </div>
+</div>
+
+<!-- ============ ABOUT THE ARTIST ============ -->
+<div id="artist-modal" role="dialog" aria-modal="true" aria-label="About the artist" onclick="if(event.target===this)closeArtist()">
+  <div class="artist-box">
+    <div class="artist-bar">
+      <div class="artist-bar-title">About the artist</div>
+      <div class="artist-bar-actions">
+        <a class="artist-ext" href="https://about.maxximillian.art" target="_blank" rel="noopener" title="Open in a new tab"><span class="lbl">New tab </span>&#8599;</a>
+        <button class="modal-close" onclick="closeArtist()" aria-label="Close">&times;</button>
+      </div>
+    </div>
+    <iframe id="artist-frame" title="About the artist" loading="lazy"></iframe>
   </div>
 </div>
 
@@ -669,20 +925,31 @@ let wallPinned=false;   // a work picked by click or arrow keeps the light until
 let wallMoved=0;        // how far the last press dragged, so a drag that ends on a tile isn't a click
 let liveTimer=null;
 let wallRaf=null;
-let wallCols=4,tileW=420,tileH=300,gapX=46,gapY=46;
+let wallCols=1,tileW=640,tileH=440,gapX=0,gapY=0;
+// Winter edition: the archive is one curved arc of ice panels. wallX is the distance travelled
+// along the arc in pixels; a work's slot is its index times wallStep. wallY stays for old callers.
+let wallStep=400,wallR=1300,wallCY=400,wallVel=0,wallLastX=0,wallSnapTimer=null;
+let tiltX=0,tiltY=0,tiltTX=0,tiltTY=0;
+const REDUCED=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 function wallMetrics(){
-  const w=window.innerWidth;
-  wallCols = w<620?1 : w<1000?2 : w<1500?3 : 4;
-  gapX = w<620?26:46; gapY = w<620?26:46;
-  const usable = Math.min(w*0.82,1640);
-  tileW = Math.floor((usable-(gapX*(wallCols-1)))/wallCols);
-  tileW = Math.max(tileW,250);
-  tileH = Math.round(tileW*0.70);
+  const vw=window.innerWidth,vh=window.innerHeight,phone=vw<620;
+  const tb=document.querySelector('.tb-left');
+  const top=(tb?tb.getBoundingClientRect().bottom:150)+(phone?14:26);
+  const hud=document.getElementById('wall-hud');
+  const dock=(hud&&hud.offsetHeight)||(phone?170:250);
+  document.documentElement.style.setProperty('--dock-h',dock+'px');
+  const avail=Math.max(180,vh-top-dock-(phone?14:30));
+  tileH=Math.round(Math.min(avail*0.9,600));
+  tileW=Math.round(Math.min(tileH*1.42,phone?vw*0.8:vw*0.5,900));
+  tileH=Math.round(Math.min(tileH,tileW*0.78));
+  wallStep=tileW*(phone?0.8:0.7);
+  wallR=Math.max(900,tileW*2.3);
+  wallCY=top+avail/2;
 }
 
-function wallColX(col){return (col-(wallCols-1)/2)*(tileW+gapX);}
-function wallRowY(row){return row*(tileH+gapY)-window.innerHeight*0.44+tileH/2+140;}
+function wallColX(col){return col*wallStep;}
+function wallRowY(){return 0;}
 function buildWall(){
   const world=document.getElementById('wall-world');
   const keep=(wallFocusIdx>=0&&tiles[wallFocusIdx])?tiles[wallFocusIdx].work.number:null;
@@ -690,16 +957,21 @@ function buildWall(){
   tiles=[];
   wallFocusIdx=-1;
   wallMetrics();
+  world.style.top=Math.round(wallCY)+'px';
+  document.getElementById('wall-cam').style.perspectiveOrigin='50% '+Math.round(wallCY)+'px';
   // newest first — the living archive reads from now backwards
   const order=works.slice().reverse();
   order.forEach(function(w,i){
-    const col=i%wallCols, row=Math.floor(i/wallCols);
     const pal=TILE_PAL[(w.number||i)%TILE_PAL.length];
     const el=document.createElement('div');
     el.className='tile';
     el.style.width=tileW+'px';
     el.style.height=tileH+'px';
-    el.style.background='linear-gradient(135deg,'+pal[0]+' 0%,'+pal[1]+' 100%)';
+    el.style.left=(-tileW/2)+'px';
+    el.style.top=(-tileH/2)+'px';
+    el.style.setProperty('--g1',pal[0]);
+    el.style.setProperty('--g2',pal[1]);
+    el.style.setProperty('--glow',pal[0]+'99');
     const t=(w.title&&w.title!=='TBA')?w.title:('ABSTRACTIA '+(w.numeral||w.number));
     el.innerHTML=
       '<div class="tile-poster">'+
@@ -709,9 +981,11 @@ function buildWall(){
           '<div class="tile-day">Day '+w.number+(w.number===today?' · TODAY':'')+'</div>'+
         '</div>'+
       '</div>'+
+      '<div class="tile-glint"></div>'+
       '<div class="tile-hit"></div>';
+    el.style.display='none';
     world.appendChild(el);
-    tiles.push({el:el,work:w,col:col,row:row,live:null});
+    tiles.push({el:el,work:w,col:i,row:0,live:null,vis:false});
   });
   if(keep!==null&&snapWallTo(keep))return;
   layoutWall(true);
@@ -721,42 +995,49 @@ function snapWallTo(number){
   const i=tiles.findIndex(function(t){return t.work.number===number;});
   if(i<0)return false;
   wallPinned=true;
-  wallY=wallTargetY=wallRowY(tiles[i].row);
-  wallX=wallTargetX=wallColX(tiles[i].col);
+  wallY=wallTargetY=0;
+  wallX=wallTargetX=wallLastX=wallColX(i);
   layoutWall(true);
-  focusTile(i,false);
+  focusTile(i,false,true);
   return true;
 }
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];});}
 
-function layoutWall(instant){
-  const vh=window.innerHeight;
-  const centerY=vh*0.44;
-  let best=-1,bestD=Infinity;
+function layoutWall(){
+  if(!tiles.length)return;
+  const p=wallX/wallStep;
+  wallVel=wallVel*0.6+Math.abs(wallX-wallLastX)*0.4;
+  wallLastX=wallX;
+  const best=Math.max(0,Math.min(tiles.length-1,Math.round(p)));
   tiles.forEach(function(t,i){
-    const x=wallColX(t.col)-tileW/2-wallX;
-    const y=t.row*(tileH+gapY)-wallY+140;
-    const dy=(y+tileH/2)-centerY;
-    const dx=x+tileW/2;
-    const d=Math.abs(dy)+Math.abs(dx)*0.8;
-    if(d<bestD){bestD=d;best=i;}
-    // depth and angle from distance to centre — the wall curves away
-    const z=-Math.min(Math.abs(dy)*0.42,420)-Math.min(Math.abs(dx)*0.16,180);
-    const ry=Math.max(-26,Math.min(26,(-dx/window.innerWidth)*44));
-    const rx=Math.max(-12,Math.min(12,(dy/vh)*16));
-    const op=Math.max(0.3,1-Math.abs(dy)/(vh*1.35));
-    t.el.style.transition=instant?'none':'transform 0.42s cubic-bezier(0.2,0.8,0.2,1),opacity 0.42s ease,border-color 0.3s';
-    t.el.style.transform='translate3d('+x+'px,'+y+'px,'+z+'px) rotateY('+ry+'deg) rotateX('+rx+'deg)';
-    t.el.style.opacity=op;
-    t.el.style.zIndex=String(1000+Math.round(z));
+    const o=i-p,a=Math.abs(o);
+    if(a>6.5){if(t.vis){t.el.style.display='none';t.vis=false;}return;}
+    if(!t.vis){t.el.style.display='';t.vis=true;}
+    // an arc that bows away from the visitor: the centre panel stands forward, its neighbours
+    // swing round and recede, each turned a little inward toward the middle
+    const ang=Math.max(-84,Math.min(84,o*16));
+    const rad=ang*Math.PI/180;
+    const x=Math.sin(rad)*wallR*0.96;
+    const z=-(1-Math.cos(rad))*wallR-Math.min(a,1)*190+Math.max(0,1-a)*50;
+    const s=1-Math.min(a,3)*0.055;
+    let tf='translate3d('+x.toFixed(1)+'px,'+(a*6).toFixed(1)+'px,'+z.toFixed(1)+'px) rotateY('+(ang*0.9).toFixed(2)+'deg) scale('+s.toFixed(3)+')';
+    if(i===best&&a<0.5)tf+=' rotateX('+tiltX.toFixed(2)+'deg) rotateY('+tiltY.toFixed(2)+'deg)';
+    t.el.style.transition='none';
+    t.el.style.transform=tf;
+    t.el.style.opacity=String(Math.max(0,Math.min(1,1-Math.max(0,a-0.6)*0.17)));
+    // soft depth of field: the further from the centre slot, the dimmer and softer
+    const f=Math.min(a,4);
+    t.el.style.filter=a<0.35?'none':'brightness('+(1-f*0.13).toFixed(3)+') saturate('+(1-f*0.08).toFixed(3)+')'+(REDUCED?'':' blur('+(f*0.85).toFixed(2)+'px)');
+    t.el.style.zIndex=String(1000-Math.round(a*20));
   });
-  if(!wallPinned&&best!==wallFocusIdx&&best>=0)focusTile(best,false);
+  if(best!==wallFocusIdx)focusTile(best,false);
 }
 
-function focusTile(i,recenter){
+function focusTile(i,recenter,quiet){
   if(i<0||i>=tiles.length)return;
-  if(wallFocusIdx>=0&&tiles[wallFocusIdx]){
+  const changed=i!==wallFocusIdx;
+  if(wallFocusIdx>=0&&tiles[wallFocusIdx]&&changed){
     tiles[wallFocusIdx].el.classList.remove('focus');
     killLive(tiles[wallFocusIdx]);
   }
@@ -768,12 +1049,14 @@ function focusTile(i,recenter){
   document.getElementById('whTitle').textContent=title;
   document.getElementById('whMeta').textContent=(w.numeral||'')+' · Day '+w.number+(w.number===today?' · TODAY':'')+' · the living archive';
   updateWallSaveBtn();
+  if(changed&&!quiet&&mode==='wall')Snd.chime(wallVel,i);
   if(recenter){
     wallPinned=true;
-    wallTargetY=wallRowY(t.row);
-    wallTargetX=wallColX(t.col);
+    wallTargetY=0;
+    wallTargetX=wallColX(i);
     kickWallAnim();
   }
+  if(!changed)return;
   // debounce going live so travelling the wall doesn't thrash the network
   clearTimeout(liveTimer);
   liveTimer=setTimeout(function(){ if(mode==='wall'&&wallFocusIdx===i) goLive(t); },420);
@@ -794,7 +1077,7 @@ function goLive(t){
     b.className='tile-badge';b.textContent='LIVE';
     t.el.appendChild(b);t.badge=b;
   };
-  t.el.insertBefore(f,t.el.querySelector('.tile-hit'));
+  t.el.insertBefore(f,t.el.querySelector('.tile-glint'));
   t.live=f;
 }
 function killLive(t){
@@ -804,39 +1087,65 @@ function killLive(t){
 
 function kickWallAnim(){
   if(wallRaf)return;
-  const step=function(){
-    const d=wallTargetY-wallY, e=wallTargetX-wallX;
-    if(Math.abs(d)<0.6&&Math.abs(e)<0.6){wallY=wallTargetY;wallX=wallTargetX;layoutWall(false);wallRaf=null;return;}
-    wallY+=d*0.16;
-    wallX+=e*0.16;
-    layoutWall(true);
+  let prev=0;
+  const step=function(now){
+    // eased by elapsed time, so a slow device arrives as soon as a fast one
+    const dt=prev?Math.min(0.1,(now-prev)/1000):1/60;prev=now;
+    const k=1-Math.pow(1-(REDUCED?0.35:0.14),dt*60),kt=1-Math.pow(0.88,dt*60);
+    const e=wallTargetX-wallX;
+    const tx=tiltTX-tiltX,ty=tiltTY-tiltY;
+    if(Math.abs(e)<0.5&&Math.abs(tx)<0.02&&Math.abs(ty)<0.02){
+      wallX=wallTargetX;tiltX=tiltTX;tiltY=tiltTY;wallVel=0;layoutWall();wallRaf=null;return;
+    }
+    wallX+=e*k;
+    tiltX+=tx*kt;tiltY+=ty*kt;
+    layoutWall();
     wallRaf=requestAnimationFrame(step);
   };
   wallRaf=requestAnimationFrame(step);
 }
 
 function wallBounds(){
-  const rows=Math.ceil(tiles.length/wallCols);
-  const side=wallColX(wallCols-1)+tileW*0.3*(wallCols>1?1:0);
-  return {min:-window.innerHeight*0.2,max:Math.max(0,(rows-1)*(tileH+gapY))+tileH*0.3,minX:-side,maxX:side};
+  const max=Math.max(0,(tiles.length-1)*wallStep);
+  return {min:0,max:0,minX:0,maxX:max};
 }
-function nudgeWall(dy){
+// let go of a glide on the nearest work, carried a little further by the throw
+function snapWall(to){
   const b=wallBounds();
-  wallPinned=false;
-  wallTargetY=Math.max(b.min,Math.min(b.max,wallTargetY+dy));
+  const i=Math.max(0,Math.min(tiles.length-1,Math.round(to/wallStep)));
+  wallTargetX=Math.max(b.minX,Math.min(b.maxX,i*wallStep));
   kickWallAnim();
 }
+function nudgeWall(dy){nudgeWallX(dy);}
 function nudgeWallX(dx){
   const b=wallBounds();
   wallPinned=false;
   wallTargetX=Math.max(b.minX,Math.min(b.maxX,wallTargetX+dx));
   kickWallAnim();
+  clearTimeout(wallSnapTimer);
+  wallSnapTimer=setTimeout(function(){snapWall(wallTargetX);},160);
 }
-// Arrow keys walk the archive work by work: left and right along the row, up and down a row at a time.
+// Arrow keys walk the archive: left and right one work at a time, up and down a week at a time.
 function stepWall(by){
   if(!tiles.length)return;
   const from=wallFocusIdx<0?0:wallFocusIdx;
   focusTile(Math.max(0,Math.min(tiles.length-1,from+by)),true);
+}
+// the lit panel leans toward the cursor and its silver edge catches the light
+function tiltWall(x,y){
+  const t=tiles[wallFocusIdx];
+  if(!t||REDUCED)return;
+  if(x===null){tiltTX=tiltTY=0;kickWallAnim();return;}
+  const r=t.el.getBoundingClientRect();
+  if(!r.width)return;
+  const rx=((x-r.left)/r.width)*2-1,ry=((y-r.top)/r.height)*2-1;
+  const near=Math.abs(rx)<1.35&&Math.abs(ry)<1.35;
+  const nx=Math.max(-1,Math.min(1,rx)),ny=Math.max(-1,Math.min(1,ry));
+  tiltTY=near?nx*3:0;tiltTX=near?-ny*3:0;
+  t.el.style.setProperty('--mx',((nx+1)*50).toFixed(1)+'%');
+  t.el.style.setProperty('--my',((ny+1)*50).toFixed(1)+'%');
+  t.el.style.setProperty('--ang',(Math.atan2(ny,nx)*180/Math.PI+90).toFixed(1)+'deg');
+  kickWallAnim();
 }
 
 function wallFocusNumber(){
@@ -981,12 +1290,14 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
     try{wall.setPointerCapture(e.pointerId);}catch(_){}
   }
   function move(e){
-    if(!press||e.pointerId!==press.id||mode!=='wall')return;
+    if(!press){if(mode==='wall'&&e.pointerType==='mouse')tiltWall(e.clientX,e.clientY);return;}
+    if(e.pointerId!==press.id||mode!=='wall')return;
     const x=e.clientX,y=e.clientY;
     if(!press.drag){
       if(Math.hypot(x-press.x,y-press.y)<=slop(press.type))return;   // still a tap
       press.drag=true;
       wallPinned=false;     // dragging hands the light back to whatever reaches the centre
+      tiltTX=tiltTY=0;
       wall.classList.add('dragging');
       hideHint();
       press.lastX=x;press.lastY=y;
@@ -995,18 +1306,20 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
     const dy=y-press.lastY, dx=x-press.lastX;
     press.lastX=x;press.lastY=y;
     wallMoved+=Math.abs(dy)+Math.abs(dx);
+    // sideways drags travel the arc; an up or down drag does too, at half the rate
+    const d=-(dx+dy*0.5)*1.15;
+    press.v=(press.v||0)*0.6+d*0.4;
     const b=wallBounds();
-    wallY=Math.max(b.min,Math.min(b.max,wallY-dy*1.15));
-    wallX=Math.max(b.minX,Math.min(b.maxX,wallX-dx*1.15));
-    wallTargetY=wallY;wallTargetX=wallX;
-    layoutWall(true);
+    wallX=Math.max(b.minX,Math.min(b.maxX,wallX+d));
+    wallTargetX=wallX;
+    layoutWall();
     if(e.cancelable)e.preventDefault();
   }
   function up(e){
     if(!press||e.pointerId!==press.id)return;
     const p=press;press=null;
     wall.classList.remove('dragging');
-    if(p.drag){layoutWall(false);return;}
+    if(p.drag){snapWall(wallX+(p.v||0)*9);return;}
     if(mode!=='wall')return;
     // the work the press landed on, even if the wall was still gliding underneath it
     let idx=p.tile>=0&&tiles[p.tile]?p.tile:tileIndex(document.elementFromPoint(e.clientX,e.clientY));
@@ -1028,12 +1341,13 @@ function toggleMode(){ setMode(mode==='wall'?'stage':'wall'); }
   }
   function cancel(e){
     if(!press||e.pointerId!==press.id)return;
-    press=null;wall.classList.remove('dragging');layoutWall(false);
+    press=null;wall.classList.remove('dragging');snapWall(wallX);
   }
   wall.addEventListener('pointerdown',down);
   wall.addEventListener('pointermove',move);
   wall.addEventListener('pointerup',up);
   wall.addEventListener('pointercancel',cancel);
+  wall.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')tiltWall(null);});
   // no text selection or native drag on the wall: either one makes the browser cancel the press mid-drag
   wall.addEventListener('mousedown',function(e){e.preventDefault();});
   wall.addEventListener('dragstart',function(e){e.preventDefault();});
@@ -1413,7 +1727,7 @@ function showUnavailable(asked){
   if(many){
     uvWheel=abxWheel(holder,pool,{
       fill:function(w){return TILE_PAL[w.n%TILE_PAL.length][0];},dim:0.3,bright:0.9,
-      ink:'#fff',line:'#040407',accent:'#FF2D78',hub:'#040407',font:"'Space Mono',monospace"
+      ink:'#fff',line:'#DDF3FF',accent:'#BFE9FF',hub:'#0A1424',font:"'Space Mono',monospace"
     });
     uvWheel.el.addEventListener('click',uvSpin);
   }
@@ -1424,6 +1738,7 @@ function uvSpin(){
   if(!uvWheel)return;
   const started=uvWheel.spin(function(p){
     uvPicked=p;
+    Snd.chime(0,4);
     document.getElementById('uvPick').textContent='N\u00ba '+p.n+' \u00b7 '+p.title;
     const go=document.getElementById('uvGo');go.style.display='';go.focus();
     const sb=document.getElementById('uvSpin');sb.disabled=false;sb.textContent='Spin again';sb.className='link-btn';
@@ -1457,9 +1772,19 @@ function uvToday(){
 function openInfo(){document.getElementById('info-modal').classList.add('open');}
 function closeInfo(){document.getElementById('info-modal').classList.remove('open');}
 
+/* ---------- ABOUT THE ARTIST ---------- */
+const ARTIST_URL='https://about.maxximillian.art';
+function openArtist(){
+  const f=document.getElementById('artist-frame');
+  if(!f.src)f.src=ARTIST_URL; // loaded on first open only, so the homepage stays light
+  document.getElementById('artist-modal').classList.add('open');
+}
+function closeArtist(){document.getElementById('artist-modal').classList.remove('open');}
+
 /* ---------- KEYS ---------- */
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
+    if(document.getElementById('artist-modal').classList.contains('open')){closeArtist();return;}
     if(document.getElementById('info-modal').classList.contains('open')){closeInfo();return;}
     if(document.getElementById('saved-sheet').style.display==='flex'){closeSaved();return;}
     if(mode==='wall'){setMode('stage');return;}
@@ -1470,35 +1795,17 @@ document.addEventListener('keydown',function(e){
   // 'A' opens the archive from anywhere. In wall mode we own the arrows;
   // in stage mode the artwork keeps them (speed control) — untouched.
   if((e.key==='a'||e.key==='A')&&mode!=='wall'){setMode('wall');return;}
-  if(mode!=='wall')return;
-  if(e.key==='ArrowDown'){stepWall(wallCols);e.preventDefault();}
-  else if(e.key==='ArrowUp'){stepWall(-wallCols);e.preventDefault();}
+  if(mode!=='wall'){if(backdropKeys(e))e.preventDefault();return;}
+  if(e.key==='ArrowDown'){stepWall(7);e.preventDefault();}
+  else if(e.key==='ArrowUp'){stepWall(-7);e.preventDefault();}
   else if(e.key==='ArrowRight'){stepWall(1);e.preventDefault();}
   else if(e.key==='ArrowLeft'){stepWall(-1);e.preventDefault();}
   else if(e.key==='Enter'){enterFocused();e.preventDefault();}
 });
 
 /* ---------- BG CANVAS ---------- */
-function startBgCanvas(){
-  const c=document.getElementById('bg-canvas');
-  const ctx=c.getContext('2d');
-  const pal=['#9B5DE5','#FF2D78','#534AB7','#FF8C69','#FFB347'];
-  let t=0;
-  function draw(){
-    c.width=window.innerWidth;c.height=window.innerHeight;
-    ctx.fillStyle='#040407';ctx.fillRect(0,0,c.width,c.height);
-    for(let i=0;i<10;i++){
-      const p=i/10;
-      ctx.beginPath();ctx.strokeStyle=pal[i%pal.length];ctx.lineWidth=2.5;ctx.globalAlpha=0.22+p*0.3;
-      const y=c.height*0.1+p*c.height*0.8,amp=15+p*35;
-      ctx.moveTo(0,y);
-      for(let x=0;x<=c.width;x+=4)ctx.lineTo(x,y+Math.sin(x*0.007+t+i*1.1)*amp);
-      ctx.stroke();
-    }
-    ctx.globalAlpha=1;t+=0.01;requestAnimationFrame(draw);
-  }
-  draw();
-}
+// The waves-and-lines backdrop lives in the winter block below; this just wakes it.
+function startBgCanvas(){ if(typeof syncBackdrop==='function')syncBackdrop(); }
 
 /* Compact QR encoder — byte mode, EC level M, versions 1-6.
    Scoped to short URLs (abstractia.today/?w=NNN). Returns a boolean matrix. */
@@ -1874,6 +2181,312 @@ async function downloadBrochure(n){
     setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500); receipt('Brochure saved');
   },'image/png');
 }
+
+/* =========================================================
+   WINTER EDITION: sound, backdrop, snow
+   ========================================================= */
+
+/* ---------- TACTILE SOUND (Web Audio, nothing to download) ----------
+   Silent until the visitor's first tap or key, as browsers require. Then: an ice chime when a work
+   lands in the centre slot (pitched by how fast the arc was moving), a metallic tick when the pointer
+   meets a pill, and a warm low swell on the way into a work. The speaker in the top bar turns it off. */
+const SND_KEY='abstractia_sound';
+const Snd=(function(){
+  let ctx=null,master=null,verb=null,noise=null,last=0;
+  let on=localStorage.getItem(SND_KEY)!=='off';
+  const NOTES=[1318.5,1568,1760,2093,2349.3,2637,3136];   // a bright pentatonic run, E6 to G7
+  function init(){
+    if(ctx){if(ctx.state==='suspended')ctx.resume();return;}
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    try{ctx=new AC();}catch(e){ctx=null;return;}
+    master=ctx.createGain();master.gain.value=on?0.85:0;master.connect(ctx.destination);
+    // a short, airy room for the chimes to ring in
+    const len=Math.floor(ctx.sampleRate*2.4),ir=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.4);}
+    verb=ctx.createConvolver();verb.buffer=ir;
+    const wet=ctx.createGain();wet.gain.value=0.5;verb.connect(wet);wet.connect(master);
+    const nl=Math.floor(ctx.sampleRate*0.08);noise=ctx.createBuffer(1,nl,ctx.sampleRate);
+    const nd=noise.getChannelData(0);for(let i=0;i<nl;i++)nd[i]=Math.random()*2-1;
+  }
+  function voice(type,freq,peak,decay,dest,at){
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,at);
+    g.gain.exponentialRampToValueAtTime(peak,at+0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001,at+decay);
+    o.connect(g);g.connect(dest);o.start(at);o.stop(at+decay+0.05);
+  }
+  function chime(vel,idx){
+    if(!ctx||!on||ctx.state!=='running')return;
+    const now=ctx.currentTime;
+    if(now-last<0.07)return;      // a fast throw sings, it doesn't buzz
+    last=now;
+    const v=Math.min(1,(vel||0)/45);
+    const f=NOTES[Math.abs(idx||0)%NOTES.length]*(1+v*0.22);
+    const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;hp.Q.value=0.7;
+    hp.connect(master);hp.connect(verb);
+    voice('sine',f,0.07*(0.75+v*0.4),1.5,hp,now);
+    voice('triangle',f*2.005,0.022,0.55,hp,now);
+    voice('sine',f*3.01,0.01,0.3,hp,now);
+  }
+  function tick(){
+    if(!ctx||!on||ctx.state!=='running')return;
+    const now=ctx.currentTime;
+    const s=ctx.createBufferSource();s.buffer=noise;
+    const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=7200;bp.Q.value=4;
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.035,now+0.004);g.gain.exponentialRampToValueAtTime(0.0001,now+0.05);
+    s.connect(bp);bp.connect(g);g.connect(master);s.start(now);s.stop(now+0.07);
+    voice('sine',4186,0.008,0.09,master,now);
+  }
+  function swell(){
+    if(!ctx||!on||ctx.state!=='running')return;
+    const now=ctx.currentTime;
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;lp.connect(master);
+    [[46,0.26],[69,0.1],[92,0.05]].forEach(function(p){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.setValueAtTime(p[0]*0.8,now);o.frequency.exponentialRampToValueAtTime(p[0],now+0.9);
+      g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(p[1],now+0.45);g.gain.exponentialRampToValueAtTime(0.0001,now+2.1);
+      o.connect(g);g.connect(lp);o.start(now);o.stop(now+2.2);
+    });
+  }
+  function set(v){
+    on=!!v;localStorage.setItem(SND_KEY,on?'on':'off');
+    if(ctx&&master)master.gain.setTargetAtTime(on?0.85:0,ctx.currentTime,0.05);
+    const b=document.getElementById('soundToggle');
+    if(b){b.setAttribute('aria-pressed',on?'true':'false');b.title=on?'Sound on':'Sound off';}
+  }
+  return {init:init,chime:chime,tick:tick,swell:swell,set:set,isOn:function(){return on;}};
+})();
+function toggleSound(){Snd.init();Snd.set(!Snd.isOn());if(Snd.isOn())setTimeout(function(){Snd.chime(0,2);},30);}
+Snd.set(Snd.isOn());
+['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,Snd.init,{capture:true,passive:true});});
+// a delicate tick when a mouse finds a pill
+const PILLS='.collect-btn,.save-btn,.link-btn,.icon-btn,.tb-btn,.sg-cta,.arrow-btn,.throwback-btn,.notify-btn,.sheet-cta,.capture-btn,.hud-tab';
+document.addEventListener('pointerover',function(e){
+  if(e.pointerType!=='mouse'||!e.target.closest)return;
+  const b=e.target.closest(PILLS);
+  if(!b||b.disabled||(e.relatedTarget&&b.contains(e.relatedTarget)))return;
+  Snd.tick();
+});
+
+/* ---------- THE DEFAULT BACKDROP: waves and lines ----------
+   The signature W and L modes woven into one dense, full-bleed field: undulating ribbons and
+   rings that ride out from the centre (waves), a breathing radial burst and an architectural
+   grid of verticals (lines). The palette follows the hour like the works do. ↑ and ↓ set the
+   speed, W and L switch either half off and on, whenever the backdrop is what's on screen. */
+const Backdrop=(function(){
+  const c=document.getElementById('bg-canvas');
+  const ctx=c.getContext('2d');
+  const PAL={
+    kinetic:['00272b','e0ff4f','ff6663','ff2ecc','a51080'],
+    transcendent:['d7c0d0','f7c7db','f79ad3','c86fc9','8e518d'],
+    mist:['04a777','6e9887','b5bfa1','8cffda','d972ff','3d348b','7678ed','f7b801'],
+    neon:['fdc5f5','f7aef8','b388eb','8093f1','72ddf7','00f5d4','00bbf9','fee440'],
+    bordeaux:['ff0054','ff5400','ffbd00','e36414','9a031e','fb8b24','ff0000','800000'],
+    day:['0000FF','007FFF','0096c7','00b4d8','1E90FF','4169E1','483D8B','0000CD']
+  };
+  // the same clock the works keep
+  function paletteNow(){
+    const d=new Date(),m=d.getHours()*60+d.getMinutes();
+    if(m>=1391||m<=284)return PAL.kinetic;
+    if((m>=427&&m<=670)||(m>=1147&&m<=1390))return PAL.transcendent;
+    if(m>=980&&m<=1003)return PAL.mist;
+    if((m>=284&&m<=487)||(m>=791&&m<=1074))return PAL.neon;
+    if(m>=1260||m<=141)return PAL.bordeaux;
+    return PAL.day;
+  }
+  // every colour is cooled a touch toward glacier blue, so the field reads as winter in any hour
+  function rgb(h){const n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255];}
+  function cool(p){return p.map(function(h){const v=rgb(h);return [v[0]*0.78+170*0.22,v[1]*0.78+215*0.22,v[2]*0.78+255*0.22];});}
+  function spread(p){const o=[];for(let i=0;i<8;i++)o.push(p[i%p.length].slice());return o;}
+  let target=spread(cool(paletteNow())),cur=target.map(function(v){return v.slice();});
+  let W=0,H=0,dpr=1,t=0,speed=1,shownSpeed=1,waves=true,lines=true,wA=1,lA=1,running=false,raf=0,lastNow=0;
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,1.5);
+    W=window.innerWidth;H=window.innerHeight;
+    c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function col(i,a){const v=cur[((i%8)+8)%8];return 'rgba('+(v[0]|0)+','+(v[1]|0)+','+(v[2]|0)+','+a.toFixed(3)+')';}
+  function draw(dt){
+    shownSpeed+=(speed-shownSpeed)*0.06;
+    t+=dt*shownSpeed*(REDUCED?0.25:1);
+    for(let i=0;i<8;i++)for(let k=0;k<3;k++)cur[i][k]+=(target[i][k]-cur[i][k])*0.01;
+    wA+=((waves?1:0)-wA)*0.08;lA+=((lines?1:0)-lA)*0.08;
+    const cx=W/2,cy=H*0.47,maxR=Math.hypot(W,H)*0.62;
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#030a18');g.addColorStop(0.55,'#061630');g.addColorStop(1,'#02060f');
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='lighter';
+    // LINES, architecture: a colonnade of verticals that a slow pulse lights in passing
+    if(lA>0.01){
+      const n=Math.max(14,Math.round(W/46));
+      ctx.lineWidth=1;
+      for(let i=0;i<=n;i++){
+        const x=i/n*W;
+        const a=(0.05+0.16*Math.max(0,Math.sin(i*0.55-t*1.6)))*lA;
+        ctx.strokeStyle=col(i,a);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();
+      }
+    }
+    // WAVES, ribbons: dense undulating bands edge to edge
+    if(wA>0.01){
+      const n=H<700?20:28;
+      for(let i=0;i<n;i++){
+        const p=i/(n-1),y0=H*(-0.04+p*1.08),amp=(16+46*Math.sin(p*Math.PI))*(0.85+0.15*Math.sin(t*0.6+i));
+        ctx.strokeStyle=col(i,(0.26+0.34*Math.sin(p*Math.PI))*wA);
+        ctx.lineWidth=1.2+1.4*Math.sin(p*Math.PI);
+        ctx.beginPath();
+        for(let x=-10;x<=W+10;x+=8){
+          const y=y0+Math.sin(x*0.0058+t*1.25+i*0.52)*amp+Math.sin(x*0.016-t*0.85+i*1.3)*amp*0.32;
+          if(x<0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      }
+      // WAVES, rings: transverse ripples riding out from the centre
+      ctx.lineWidth=2.4;
+      for(let i=0;i<14;i++){
+        const r=((i*maxR/14)+t*70)%maxR;
+        ctx.strokeStyle=col(i+3,Math.pow(1-r/maxR,1.2)*0.55*wA);
+        ctx.beginPath();ctx.ellipse(cx,cy,r*1.28,r*0.8,0,0,Math.PI*2);ctx.stroke();
+      }
+    }
+    // LINES, burst: the breathing radial with a bead of light at every tip
+    if(lA>0.01){
+      const N=W<620?72:110,breathe=0.62+0.38*(0.5+0.5*Math.sin(t*0.55)),pulse=0.88+0.12*Math.sin(t*1.1);
+      ctx.lineWidth=1.1;
+      for(let i=0;i<N;i++){
+        const a=i*Math.PI*2/N+t*0.07;
+        const r1=26*breathe,r2=maxR*0.9*breathe*pulse*(0.82+0.18*Math.sin(i*1.7+t));
+        const x2=cx+Math.cos(a)*r2,y2=cy+Math.sin(a)*r2*0.72;
+        ctx.strokeStyle=col(i,0.34*lA);
+        ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1*0.72);ctx.lineTo(x2,y2);ctx.stroke();
+        ctx.fillStyle=col(i,0.85*lA);ctx.beginPath();ctx.arc(x2,y2,2.1,0,Math.PI*2);ctx.fill();
+      }
+    }
+    // frost: a cold sheen up top and a deep vignette so type stays sharp over it
+    ctx.globalCompositeOperation='source-over';
+    const v=ctx.createRadialGradient(cx,cy,Math.min(W,H)*0.15,cx,cy,maxR);
+    v.addColorStop(0,'rgba(2,6,15,0)');v.addColorStop(1,'rgba(2,6,15,0.45)');
+    ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+    const s=ctx.createLinearGradient(0,0,0,H*0.4);
+    s.addColorStop(0,'rgba(200,232,255,0.07)');s.addColorStop(1,'rgba(200,232,255,0)');
+    ctx.fillStyle=s;ctx.fillRect(0,0,W,H*0.4);
+  }
+  function loop(now){
+    if(!running)return;
+    const dt=lastNow?Math.min(0.05,(now-lastNow)/1000):0.016;lastNow=now;
+    draw(dt);
+    raf=requestAnimationFrame(loop);
+  }
+  setInterval(function(){target=spread(cool(paletteNow()));},30000);
+  window.addEventListener('resize',function(){if(running)resize();});
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){cancelAnimationFrame(raf);raf=0;}
+    else if(running&&!raf){lastNow=0;raf=requestAnimationFrame(loop);}
+  });
+  function show(v){
+    c.classList.toggle('on',!!v);
+    if(v&&!running){running=true;resize();lastNow=0;raf=requestAnimationFrame(loop);}
+    else if(!v&&running){running=false;cancelAnimationFrame(raf);raf=0;}
+  }
+  return {
+    show:show,
+    isOn:function(){return running;},
+    faster:function(){speed=Math.min(4,speed*1.4);return speed;},
+    slower:function(){speed=Math.max(0.2,speed/1.4);return speed;},
+    toggleWaves:function(){waves=!waves;if(!waves&&!lines)lines=true;return waves;},
+    toggleLines:function(){lines=!lines;if(!waves&&!lines)waves=true;return lines;}
+  };
+})();
+// the backdrop plays wherever no work fills the screen: the Timeline, the "coming" page, the wheel
+function syncBackdrop(){
+  const vis=mode==='wall'||document.getElementById('no-work').style.display==='flex'||document.getElementById('unavail').style.display==='block';
+  Backdrop.show(vis);
+}
+function backdropKeys(e){
+  if(mode==='wall'||!Backdrop.isOn())return false;
+  const k=e.key;
+  if(k==='ArrowUp'){const s=Backdrop.faster();receipt('Speed \u00d7'+s.toFixed(1));return true;}
+  if(k==='ArrowDown'){const s=Backdrop.slower();receipt('Speed \u00d7'+s.toFixed(1));return true;}
+  if(k==='w'||k==='W'){receipt(Backdrop.toggleWaves()?'Waves on':'Waves off');return true;}
+  if(k==='l'||k==='L'){receipt(Backdrop.toggleLines()?'Lines on':'Lines off');return true;}
+  if(k==='i'||k==='I'){openInfo();return true;}
+  if(k==='f'||k==='F'){
+    try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(_){}
+    return true;
+  }
+  return false;
+}
+
+/* ---------- SNOW ----------
+   Three depths on one canvas: fine fast crystals far off, a middle drift, and a few big soft
+   flakes close to the glass. It never takes a tap: pointer-events are off. */
+(function(){
+  const c=document.getElementById('snow');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  let W=0,H=0,dpr=1,flakes=[],raf=0,last=0;
+  function sprite(r,soft){
+    const s=document.createElement('canvas'),d=Math.ceil(r*2+soft*2+2);s.width=s.height=d;
+    const g=s.getContext('2d'),gr=g.createRadialGradient(d/2,d/2,0,d/2,d/2,d/2);
+    gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(soft?0.25:0.55,'rgba(235,248,255,0.85)');gr.addColorStop(1,'rgba(220,240,255,0)');
+    g.fillStyle=gr;g.fillRect(0,0,d,d);return s;
+  }
+  const LAYERS=[
+    {n:0.00011,r:[0.7,1.3],v:[55,95],sway:[6,14],a:[0.35,0.7],sr:2,img:sprite(2,0)},     // distant crystals, quick
+    {n:0.00005,r:[1.6,2.8],v:[38,62],sway:[14,30],a:[0.45,0.8],sr:4,img:sprite(4,0)},    // the middle drift
+    {n:0.000009,r:[5,10],v:[26,42],sway:[24,46],a:[0.28,0.5],sr:10,img:sprite(10,8)}      // big, soft, near the glass
+  ];
+  function rnd(a){return a[0]+Math.random()*(a[1]-a[0]);}
+  function make(L,y){return {L:L,x:Math.random()*W,y:y==null?Math.random()*H:y,r:rnd(L.r),v:rnd(L.v),s:rnd(L.sway),a:rnd(L.a),ph:Math.random()*6.28,f:0.3+Math.random()*0.7};}
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,1.5);W=window.innerWidth;H=window.innerHeight;
+    c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+    flakes=[];
+    const k=REDUCED?0.35:1;
+    LAYERS.forEach(function(L){const n=Math.round(W*H*L.n*k);for(let i=0;i<n;i++)flakes.push(make(L));});
+  }
+  let wind=0,windT=0;
+  function frame(now){
+    const dt=last?Math.min(0.05,(now-last)/1000):0.016;last=now;
+    windT+=dt*0.08;wind=Math.sin(windT)*14+Math.sin(windT*2.7)*6;
+    ctx.clearRect(0,0,W,H);
+    const slow=REDUCED?0.4:1;
+    for(let i=0;i<flakes.length;i++){
+      const f=flakes[i];
+      f.ph+=dt*f.f;
+      f.y+=f.v*dt*slow;
+      f.x+=(Math.sin(f.ph)*f.s*0.9+wind*(f.r*0.12+0.5))*dt*slow;
+      if(f.y>H+20){const n=make(f.L,-20);flakes[i]=n;continue;}
+      if(f.x>W+20)f.x-=W+40;else if(f.x<-20)f.x+=W+40;
+      const d=f.L.img.width*f.r/f.L.sr;
+      ctx.globalAlpha=f.a;
+      ctx.drawImage(f.L.img,f.x-d/2,f.y-d/2,d,d);
+    }
+    ctx.globalAlpha=1;
+    raf=requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener('resize',resize);
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(!raf){last=0;raf=requestAnimationFrame(frame);}
+  });
+  raf=requestAnimationFrame(frame);
+})();
+
+// Keep the backdrop in step with whatever is on screen, and give entering a work its swell.
+(function(){
+  function after(name,fn){
+    const orig=window[name];
+    if(typeof orig!=='function')return;
+    window[name]=function(){const r=orig.apply(this,arguments);fn.apply(this,arguments);return r;};
+  }
+  ['setMode','showNoWork','showWork','showUnavailable','closeUnavailable'].forEach(function(n){after(n,syncBackdrop);});
+  ['enterFocused','enterExperience','uvGo'].forEach(function(n){after(n,function(){Snd.swell();});});
+})();
+
 
 boot();
 </script>
