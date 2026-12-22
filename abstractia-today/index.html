@@ -197,6 +197,28 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
 .modal-body-text{font-size:24px;color:var(--mut);line-height:1.6}
 .modal-body-text strong{color:var(--txt);font-weight:700}
 
+/* ============ ABOUT THE ARTIST ============ */
+/* The spotlight lives at about.maxximillian.art; this frames it so there is one page to keep current. */
+#artist-modal{display:none;position:fixed;inset:0;z-index:62;background:rgba(4,4,7,0.95);align-items:center;justify-content:center;padding:22px}
+#artist-modal.open{display:flex}
+.artist-box{position:relative;width:min(96vw,1240px);height:min(90vh,900px);background:var(--surf);border:2px solid var(--bdr);display:flex;flex-direction:column}
+.artist-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 12px 10px 20px;border-bottom:2px solid var(--bdr);flex:none}
+.artist-bar-title{font-family:var(--fm);font-size:24px;font-weight:700;letter-spacing:0.07em;color:var(--mag);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist-bar-actions{display:flex;align-items:center;gap:6px;flex:none}
+.artist-ext{font-family:var(--fm);font-size:22px;font-weight:700;color:var(--mut);text-decoration:none;padding:8px 10px}
+.artist-ext:hover{color:var(--mag)}
+.artist-bar .modal-close{position:static;padding:0 6px}
+#artist-frame{flex:1;width:100%;border:none;display:block;background:#0B0713}
+@media (max-width:620px){
+  #artist-modal{padding:0}
+  .artist-box{width:100vw;height:100%;height:100dvh;border:none}
+  .artist-ext .lbl,.tb-artist .lbl{display:none}
+  /* four buttons in one row on a phone */
+  .tb-left{padding:10px 12px 14px}
+  .tb-controls{gap:8px}
+  .tb-controls .tb-btn{padding:0 12px;min-width:52px}
+}
+
 /* ============ TINY RECEIPT ============ */
 #receipt{position:fixed;left:50%;bottom:140px;transform:translateX(-50%) translateY(14px);z-index:70;display:flex;align-items:center;gap:12px;padding:18px 26px;background:var(--surf);border:3px solid var(--grn);color:var(--txt);font-family:var(--fm);font-size:24px;font-weight:700;letter-spacing:0.05em;opacity:0;pointer-events:none;transition:opacity 0.3s,transform 0.3s;max-width:92vw}
 #receipt.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -318,6 +340,7 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
       <button class="tb-btn" id="wallToggle" onclick="toggleMode()" title="The living archive" disabled>Timeline</button>
       <button class="tb-btn" id="savedToggle" onclick="openSaved()" title="Your collection"><span>&#9825;</span><span class="cnt" id="savedCount"></span></button>
       <button class="tb-btn" onclick="openInfo()" title="How to interact">&#9432;</button>
+      <button class="tb-btn tb-artist" onclick="openArtist()" title="About the artist" aria-label="About the artist"><span class="lbl">About the artist</span><span aria-hidden="true">&#9733;</span></button>
     </div>
   </div>
 </div>
@@ -388,6 +411,20 @@ body{background:var(--void);color:var(--txt);font-family:var(--fb);font-size:var
       <input class="capture-input" type="text" id="giftNote" placeholder="Add a note (optional)" style="margin-top:10px;border-right:2px solid var(--bdr);width:100%">
       <div class="capture-skip" onclick="resetCapture()">back</div>
     </div>
+  </div>
+</div>
+
+<!-- ============ ABOUT THE ARTIST ============ -->
+<div id="artist-modal" role="dialog" aria-modal="true" aria-label="About the artist" onclick="if(event.target===this)closeArtist()">
+  <div class="artist-box">
+    <div class="artist-bar">
+      <div class="artist-bar-title">About the artist</div>
+      <div class="artist-bar-actions">
+        <a class="artist-ext" href="https://about.maxximillian.art" target="_blank" rel="noopener" title="Open in a new tab"><span class="lbl">New tab </span>&#8599;</a>
+        <button class="modal-close" onclick="closeArtist()" aria-label="Close">&times;</button>
+      </div>
+    </div>
+    <iframe id="artist-frame" title="About the artist" loading="lazy"></iframe>
   </div>
 </div>
 
@@ -1457,9 +1494,19 @@ function uvToday(){
 function openInfo(){document.getElementById('info-modal').classList.add('open');}
 function closeInfo(){document.getElementById('info-modal').classList.remove('open');}
 
+/* ---------- ABOUT THE ARTIST ---------- */
+const ARTIST_URL='https://about.maxximillian.art';
+function openArtist(){
+  const f=document.getElementById('artist-frame');
+  if(!f.src)f.src=ARTIST_URL; // loaded on first open only, so the homepage stays light
+  document.getElementById('artist-modal').classList.add('open');
+}
+function closeArtist(){document.getElementById('artist-modal').classList.remove('open');}
+
 /* ---------- KEYS ---------- */
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
+    if(document.getElementById('artist-modal').classList.contains('open')){closeArtist();return;}
     if(document.getElementById('info-modal').classList.contains('open')){closeInfo();return;}
     if(document.getElementById('saved-sheet').style.display==='flex'){closeSaved();return;}
     if(mode==='wall'){setMode('stage');return;}
