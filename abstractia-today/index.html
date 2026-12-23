@@ -740,6 +740,9 @@ function workURL(w){
     try{file=decodeURIComponent((u.split('/works/')[1]||u).split(/[?#]/)[0]);}catch(e){}
     if(file===fix[0])u='/works/'+encodeURIComponent(fix[1]);
   }
+  // Works the Machine publishes live on the abstractiaxr Netlify site. Their rows say abstractiaxr.art, but that domain
+  // is forwarded elsewhere and answers "Page not found", so open them at the site's own address, which always works.
+  u=u.replace(/^https?:\/\/(?:www\.)?abstractiaxr\.art(?=\/w\/?\?)/i,'https://abstractiaxr.netlify.app');
   if(/^ar:\/\//i.test(u))return 'https://arweave.net/'+u.slice(5).replace(/^\/+/,'');
   return u.replace(/^https?:\/\/(?:[a-z0-9-]+\.)?(?:abstractia-today\.pages\.dev|abstractia\.today)(?=\/works\/)/i,'');
 }
@@ -1605,8 +1608,8 @@ function workMissing(){
   missing.add(w.number);
   const frame=document.getElementById('art-frame');
   frame.onload=null;frame.src='about:blank';
-  if(landedOn===w.number){hideGate();showUnavailable(w.number);return;}
-  if(w.number===today){hideGate();showNoWork();return;}
+  // a link's work, or today's: say it's unavailable and offer the wheel
+  if(landedOn===w.number||w.number===today){hideGate();showUnavailable(w.number);return;}
   let next=nearestPlayable(currentIdx,travel);
   if(next<0)next=nearestPlayable(currentIdx,-travel);
   if(next<0){hideGate();showNoWork();return;}
