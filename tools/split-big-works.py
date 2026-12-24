@@ -23,7 +23,8 @@ MARK = '<!--abx-parts '       # first line of a joining page, so a split work is
 
 LOADER = r'''<!doctype html>
 %(mark)s%(meta)s-->
-%(notice)s<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8">
+%(notice)s<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(title)s</title>
 <style>
 html,body{margin:0;height:100%%;background:#050608;color:#8a8f98;font:11px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.32em;text-transform:uppercase}
@@ -73,8 +74,8 @@ html,body{margin:0;height:100%%;background:#050608;color:#8a8f98;font:11px/1.6 -
 
 
 def notice_of(head: bytes) -> str:
-    """The rights notice at the top of the work, kept on the joining page."""
-    m = re.match(rb'\s*<!doctype html>\s*(<!--.*?-->)', head, re.I | re.S)
+    """The rights notice at the top of the work, kept on the joining page. It comes first, or right after the charset."""
+    m = re.match(rb'\s*<!doctype html>\s*(?:<html[^>]*>\s*<head[^>]*>\s*<meta charset[^>]*>\s*)?(<!--.*?-->)', head, re.I | re.S)
     return (m.group(1).decode('utf-8', 'replace') + '\n') if m else ''
 
 
