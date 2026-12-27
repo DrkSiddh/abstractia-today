@@ -4,8 +4,9 @@
   python3 build.py <assets folder>
 
 The assets folder holds plates/ (from greenscreen_planes.py and facades.py),
-art/ (textures captured from the pieces), voice/ (one mp3 per key in docent.json),
-fonts/, qr.png, pic_twentyx.webp, pic_raised.webp, pic_vault.webp, art319.webp and walk.min.js.
+art/ (textures captured from the pieces), voice/ (one mp3 per key in docent.json, and
+p1.mp3 to p9.mp3 for The Pathless Travel), fonts/, qr.png, tg.svg, one pic_<name>.webp for each
+name in PICS, art319.webp and walk.min.js.
 """
 import base64, json, os, sys
 import cv2
@@ -29,11 +30,15 @@ for t, n, a, b, f in DAYS:
         a, b = LIVE_STILL[n]; live[str(n)] = open(os.path.join(REPO, 'abstractia-today', 'works', f), encoding='utf-8').read()
     m = cv2.imread(f'{A}/art/{a}.webp').reshape(-1, 3).mean(0)[::-1]; k = 215 / max(m)
     days.append(dict(t=t, n=n, a=a, b=b, rgb=[int(min(255, v * k)) for v in m], **({'live': str(n)} if f else {})))
+PICS = ['raised', 'vault', 'today', 'max', 'bars', 'b_holiday', 'b_la', 'b_trap', 'tx0', 'tx1', 'tx2', 'tx3', 'tx4', 'arc', 'beach', 'waves', 'path']
+PATH = [('Welcome', 'Stop one. A hello from the shore.'), ('Maxximillian', 'Stop two. Who made this, and why.'), ('Here, and dreaming, at once', 'Stop three. The idea inside the arches.'),
+        ('The arcade, hour by hour', 'Stop four. How the light keeps our time.'), ('Explore the arcades', 'Stop five. Where to walk.'), ('What the arcade is made of', 'Stop six. The materials.'),
+        ('The movements', 'Stop seven. Flat, waves, arcades, beaches.'), ('Conduct the arcade', 'Stop eight. How to play it.'), ('Frontera MIAMI', 'Stop nine. Where it was shown.')]
 used = {d[k] for d in days for k in 'ab'}
 planes = json.load(open(f'{A}/plates/planes.json'))
 data = dict(days=days, live=live, art={k: uri(f'{A}/art/{k}.webp') for k in sorted(used)}, planes=planes, qr=uri(f'{A}/qr.png'),
-            voice={k: [*v, uri(f'{A}/voice/{k}.mp3')] for k, v in json.loads(src('docent.json')).items()},
-            hang=dict(twentyx=uri(f'{A}/pic_twentyx.webp'), raised=uri(f'{A}/pic_raised.webp'), vault=uri(f'{A}/pic_vault.webp'), p319=uri(f'{A}/art319.webp')),
+            voice={k: [*v, uri(f'{A}/voice/{k}.mp3')] for k, v in [*((k, v) for k, v in json.loads(src('docent.json')).items() if k != 'tea'), *((f'p{i}', v) for i, v in enumerate(PATH, 1))]},
+            tg=open(f'{A}/tg.svg').read(), hang=dict({k: uri(f'{A}/pic_{k}.webp') for k in PICS}, p319=uri(f'{A}/art319.webp')),
             pic={k: uri(f'{A}/plates/{k}.webp') for n in planes for k in (n, n + '_m')})
 js = lambda s: s.replace('</script', '<\\/script').replace('<!--', '<\\!--')
 page = src('page.html')

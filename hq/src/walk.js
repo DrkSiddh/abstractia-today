@@ -13,21 +13,22 @@ export const STOPS = [
   { id: 'arrive', n: 'Arrival', p: [0, 1.7, 42], y: 0, x: .1, t: 'The exterior wears ABSTRACTIA. We roll in under the canopy or walk in from the garage, and the building is already in motion.' },
   { id: 'arches', n: 'The Arcade', p: [0, 1.7, 17.4], y: 0, t: 'Arches run ABSTRACTIA overhead. This passage is also the pop-up: the same arches travel, and form a trail we walk or drive through.' },
   { id: 'atrium', n: 'Atrium', p: [0, 1.7, 8.6], y: 0, x: .16, t: 'One ABSTRACTIA takes the whole building each day. The ring holds 24 Hours of ABSTRACTIA: twenty-four pedestals, one for every hour, seven pieces in each.' },
-  { id: 'hours', n: '24 Hours', p: [.72, 1.7, 6.2], y: .09, x: .06, t: 'A ring of twenty-four stones, I to XXIV. One hour each, one curator each, seven pieces each.' },
+  { id: 'hours', n: '24 Hours of ABSTRACTIA', p: [.72, 1.7, 6.2], y: .09, x: .06, t: 'A ring of twenty-four stones, I to XXIV. One hour each, one curator each, seven pieces each.' },
   { id: 'lab', n: 'The Lab', p: [0, 1.7, -16], y: 0, t: 'THE LAB is for experimental digital creation. Residents build here in the open.' },
   { id: 'shop', n: 'The Shop', p: [-15.6, 1.7, -1], y: 1.57, t: 'Kiosks take the order, the arms wrap it behind glass, and it ships home. Robes, pajamas, sweats, bedsheets and curtains, cut for dancers and entertainers first.' },
   { id: 'also', n: 'You May Also Like', p: [15.6, 1.7, -1], y: -1.57, t: 'A second shop inside the first. Our own galleries open the wall, and more of Maxximillian\'s machines stand along the side. Companion artists follow, by curation.' },
-  { id: 'ascend', n: 'The Ascension', p: [-15.6, 7.7, -1], y: 1.57, x: .12, t: 'THE ASCENSION is the top of the house. Light on every side.' },
-  { id: 'nodes', n: 'Nodes', p: [15.6, 7.7, -1], y: -1.57, t: 'Five ABSTRACTIA Nodes, built by the artist by hand. Each holds an entire series. RAISED plays on the far wall, and the Vault glows to the right.' },
-  { id: 'cinema', n: 'The Library', p: [0, 7.7, -15.6], y: 0, t: 'Audio and film. The docent tour, 24 Hours episodes, exhibition films, and how and why the art gets made.' },
-  { id: 'deep', n: 'The Deep', p: [0, -4.3, 8.4], y: 0, t: 'THE DEEP holds tea ceremony, painting, guided movement and live music.' },
-  { id: 'tea', n: 'Tea Room', p: [-15.6, -4.3, -1], y: 1.57, t: 'The ABSTRACTIA TEA ROOM. Tea, coconut water and plant-based food. The three machines on the far wall serve art, with attendants.' },
+  { id: 'ascend', n: 'The Ascension', p: [-15.6, 7.7, -1], y: 1.57, x: .12, t: 'THE ASCENSION is the quiet room. Light climbs the column at the pace of a breath, and we breathe with it.' },
+  { id: 'nodes', n: 'Nodes', p: [15.6, 7.7, -1], y: -1.57, t: 'ABSTRACTIA Nodes, built by hand. Each holds a whole collection. RAISED plays on the far wall, and the Vault glows to the right.' },
+  { id: 'cinema', n: 'The Library', p: [0, 7.7, -15.6], y: 0, t: 'Audio and film. The docent tour, The Pathless Travel, 24 Hours of ABSTRACTIA episodes, films, and how and why the art gets made.' },
+  { id: 'deep', n: 'The Deep', p: [0, -4.3, 8.4], y: 0, t: 'THE DEEP holds the stories behind the pieces, and what happened alongside them. Tea, paint and live music keep them company.' },
+  { id: 'tea', n: 'Media Room', p: [-15.6, -4.3, -1], y: 1.57, t: 'THE MEDIA ROOM. Brochures to take home along the right wall. The three machines ahead serve art, with attendants.' },
   { id: 'learn', n: 'Learn', p: [15.6, -4.3, -1], y: -1.57, t: 'The education floor. Six screens, six lessons, and The Pathless Travel on the big wall.' },
   { id: 'windows', n: 'Artist Windows', p: [0, -4.3, 17.4], y: 0, t: 'Residents create live behind glass, each in a scene art-directed around them. A code on the window sells the art as it is made.' }
 ];
 
 /* Things that speak when we come close: [x, floor, z, reach] */
 export const SPOTS = {
+  media: [-18.5, -6, -6.6, 2.6],
   hours: [0, 0, -2, 8.3], core: [0, 0, -2, 4.7],
   twentyx: [26.4, 0, -5.4, 2.6], today: [26.4, 0, -1, 2.6], xr: [26.4, 0, 3.4, 2.6], open: [20.5, 0, 5, 3],
   nodes: [22, 6, -1, 2.8], raised: [27, 6, -1, 2.9], storage: [23.6, 6, 5.4, 2.9],
@@ -229,9 +230,10 @@ export function create(host, opt) {
   /* --- the deep --- */
   plane(13, 5, -7, -3.4, -13.75, 0, { s: 28 }); plane(13, 5, 7, -3.4, -13.75, 0, { s: 28, ox: .46 }); for (const s of [-1, 1]) { plane(8.5, 4.6, s * 13.8, -3.3, -9, -s * Math.PI / 2, { s: 14 }); plane(6.6, 4.6, s * 13.8, -3.3, 6, -s * Math.PI / 2, { s: 14, ox: .4 }); }
   for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; add(new THREE.CylinderGeometry(.4, .42, .2, 28), M(0x3b1d3f, 1), Math.sin(a) * 3.2, -5.9, -3 + Math.cos(a) * 3.2); } add(new THREE.CylinderGeometry(1.1, 1.1, .32, 40), trimM, 0, -5.84, -3); add(new THREE.SphereGeometry(.2, 24, 12, 0, 6.3, 0, 1.6), chrome, 0, -5.66, -3);
-  sign('TEA ROOM', 3, -13.75, -2, -1, Math.PI / 2); sign('LEARN', 2.4, 13.75, -2, -1, -Math.PI / 2);
+  sign('MEDIA ROOM', 3.4, -13.75, -2, -1, Math.PI / 2); sign('LEARN', 2.4, 13.75, -2, -1, -Math.PI / 2);
   /* --- tea --- */
-  plane(13.6, 2, -21, -1.6, -7.8, 0, { s: 14 }); for (let i = 0; i < 5; i++) { const x = -26 + i * 2.5; box(x - .8, x + .8, -6, -3.4, -7.7, -7, chrome); plane(1.3, 1.5, x, -4.35, -6.97, 0, { ox: i * .2 }); box(x - .3, x + .3, -5.6, -5.3, -7, -6.9, darkM); }
+  plane(13.6, 2, -21, -1.6, -7.8, 0, { s: 14 }); for (let i = 0; i < 5; i++) { const x = -26 + i * 2.5; box(x - .8, x + .8, -6, -3.4, -7.7, -7, chrome); tap(plane(1.3, 1.5, x, -4.35, -6.97, 0, { ox: i * .2 }), 'media'); box(x - .3, x + .3, -5.6, -5.3, -7, -6.9, darkM); }
+  sign('BROCHURES', 3, -18.5, -3.05, -6.95, 0, '#ffe2ab');
   const mach = {}, heads = [], small3 = [new THREE.DodecahedronGeometry(.15), new THREE.TorusKnotGeometry(.1, .036, 60, 8), new THREE.IcosahedronGeometry(.15)];
   /* falling water behind the machines, and the house sign in mint neon */
   add(new THREE.PlaneGeometry(13.6, 5.6), new THREE.ShaderMaterial({ uniforms: { t: U.t }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec2 u; uniform float t; float h(float n){ return fract(sin(n*91.7)*4375.5); } float n2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); float a=i.x+i.y*57.; return mix(mix(h(a),h(a+1.),f.x),mix(h(a+57.),h(a+58.),f.x),f.y); }
