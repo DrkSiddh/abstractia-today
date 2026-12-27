@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ABSTRACTIA HQ</title>
+<meta name="claude:search" content="Interactive concept site for ABSTRACTIA HQ, a flagship art installation by Maxximillian. Pick a day and every surface changes, tour the entrances and rooms, and walk a three-level 3D building. Includes nodes, books and stones, a quiz, a film library, and patron, partner and sponsor forms. Dark, cinematic, with gold and full-colour generative art.">
+<meta name="description" content="ABSTRACTIA HQ: a flagship installation by Maxximillian. A new ABSTRACTIA takes over the building every day of the year.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#040407">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23040407'/%3E%3Cpath d='M5 27 16 5l11 22' fill='none' stroke='%23ff2d78' stroke-width='3.4'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="mark" href="#top" aria-label="ABSTRACTIA HQ, back to top">ABSTRACTIA HQ</a>
+  <nav id="nav" aria-label="Sections"><a href="#rooms">The house</a><a href="#residency">Residency</a><a href="#objects">Objects</a><a href="#library">Library</a><a href="#artist">Artist</a></nav>
+  <button class="btn small walkbtn" type="button">Walk in</button>
+  <a class="btn small gold" href="#join">Join</a>
+</header>
+
+<main id="main">
+<section id="top" class="hero">
+  <canvas class="scene" data-scene="arena" data-hero aria-label="The atrium of ABSTRACTIA HQ, a golden horse at its centre and ABSTRACTIA moving on every screen"></canvas>
+  <div class="hero-in">
+    <h1><span>ABSTRACTIA</span> HQ</h1>
+    <p class="lead">A flagship installation by Maxximillian. Every day of the year, a new ABSTRACTIA takes over the building.</p>
+    <div class="row"><button class="btn big walkbtn" type="button">Walk the building</button><a class="btn big ghost" href="#join">Stand with it</a></div>
+  </div>
+  <div class="today" aria-live="polite"><span>In the building</span><strong id="dayName"></strong><button type="button" id="dayNext" class="btn small">Next day</button></div>
+</section>
+
+<section id="today" class="band split">
+  <div>
+    <h2>365 days. 365 exhibitions.</h2>
+  </div>
+  <div class="prose">
+    <p>ABSTRACTIA is an interactive digital art series, hand-coded by Maxximillian. One new piece every day since January 1, 2026. Each one is a single HTML file that draws itself live, listens to touch and keeps its own time of day.</p>
+    <p>ABSTRACTIA HQ gives the series a house. The walls, the floor, the ceiling and the street front change over each morning. That is the draw, and that is the reason to come back.</p>
+  </div>
+  <div class="days" role="group" aria-label="Change the day"><div id="dayRow" class="dayrow"></div>
+  <p class="note">Every surface on this page shows real ABSTRACTIA. Pick a day and the whole building changes, the walk-through included. Days marked live are running their original code right now.</p></div>
+</section>
+
+<section id="arrivals" class="band">
+  <div class="head"><h2>The building starts at the street</h2><p>Three ways in, one skin. ABSTRACTIA lies on each wall along that wall's own plane, behind the trees and around the windows.</p></div>
+  <figure class="stage"><canvas class="scene" id="arr" data-scene="vip"></canvas>
+    <figcaption><strong id="arrT"></strong><span id="arrD"></span></figcaption></figure>
+  <div class="controls"><div class="seg" id="arrSeg" role="group" aria-label="Choose an entrance"></div>
+    <label class="switch"><input type="checkbox" id="night" checked><i></i><span>After dark</span></label></div>
+  <p class="note">Concept visualization on location photographs.</p>
+</section>
+
+<section id="rooms" class="band">
+  <div class="head"><h2>Inside, the day changes everything</h2><p>Stacked levels around one open atrium. Each room has a temperament and a purpose.</p></div>
+  <figure class="stage wide"><canvas class="scene" id="room" data-scene="court"></canvas><figcaption><strong id="roomT"></strong><span id="roomD"></span></figcaption></figure>
+  <div class="seg scroll" id="roomSeg" role="group" aria-label="Choose a room"></div>
+  <div class="walkcard">
+    <div><h3>Walk it</h3><p>Three levels, thirteen stops, one set of escalators each way. Drag to look, keys or thumb-stick to move, or let the tour drive.</p></div>
+    <button class="btn big walkbtn" type="button">Open the doors</button>
+  </div>
+</section>
+
+<section id="house" class="band">
+  <div class="head"><h2>What happens here</h2></div>
+  <div class="ledger" id="ledger"></div>
+</section>
+
+<section id="residency" class="band split tint">
+  <div><h2>ABSTRACTIA LV Residency</h2><p class="lead">Artists live-create in the windows, each inside a scene art-directed around their own style. A code on the glass sells the art while it is being made.</p></div>
+  <ol class="steps">
+    <li><strong>The campaign</strong><span>We build a launch plan and a livestream identity around the artist, with a following goal agreed on day one.</span></li>
+    <li><strong>The window</strong><span>Painting, code, sound, thread, movement. Any discipline, in public, in an environment made for it.</span></li>
+    <li><strong>The support</strong><span>A therapist for daily or weekly conversation. A performance coach for accountability and reading the numbers honestly.</span></li>
+    <li><strong>The exit</strong><span>The artist leaves with new art, new sales and an audience that came for them.</span></li>
+  </ol>
+</section>
+
+<section id="trail" class="band">
+  <div class="head"><h2>One idea, any scale</h2><p>The flagship is the high end. At the other end are the pop-up arcades: arches that run ABSTRACTIA and form a trail we walk through or drive through, shaped to the ground they stand on.</p></div>
+  <div class="frames" id="frames"></div>
+</section>
+
+<section id="objects" class="band">
+  <div class="head"><h2>ABSTRACTIA in the hand</h2><p>The series is digital. These are the physical forms, made by the artist.</p></div>
+  <div class="objs">
+    <article class="obj big"><canvas data-obj="node" width="900" height="700" aria-label="A turning ABSTRACTIA Node"></canvas><div><h3>ABSTRACTIA Nodes</h3><p>A complete series inside one hand-built object, with its own container and display. One Node carries all 365 days of ABSTRACTIA; its companion carries 24 Hours of ABSTRACTIA in full.</p><p>Edition of five. Two are available, for institutions and serious collections.</p><button class="btn" type="button" data-ask="partner" data-pick="Institutional partner" data-note="ABSTRACTIA Nodes">Inquire about a Node</button></div></article>
+    <article class="obj"><canvas data-obj="book" width="700" height="520" aria-label="The Big A$$ Book of ABSTRACTIA"></canvas><div><h3>The Big A$$ Book of ABSTRACTIA</h3><p>All 365, in print, activated in augmented reality. It earns its name. Its companion volume holds 24 Hours of ABSTRACTIA.</p></div></article>
+    <article class="obj"><canvas data-obj="stone" width="700" height="520" aria-label="Three hand-painted Stones of ABSTRACTIA"></canvas><div><h3>Stones of ABSTRACTIA</h3><p>One stone, one ABSTRACTIA. Hand-painted, one of a kind, egg-sized to palm-sized. Touch a phone to it and the matching piece opens. Made for the desk, the hand or the pocket.</p></div></article>
+    <article class="obj"><canvas data-obj="robe" width="700" height="520" aria-label="ABSTRACTIA robes"></canvas><div><h3>ABSTRACTIA to live in</h3><p>Robes, pajamas, lounge sets, bedsheets and curtains. It is a real look, especially for dancers and entertainers.</p></div></article>
+  </div>
+</section>
+
+<section id="learn" class="band split">
+  <div><h2>Learn it, then claim it</h2>
+    <p class="lead">Repeat visits earn points, and points claim digital art from the collection. Everybody passes through the education floor first, so we all know exactly what we hold.</p>
+    <p class="chains"><span>Tezos</span><span>Ethereum</span><span>Base</span><em>Bitcoin next</em></p></div>
+  <div class="quiz" id="quiz" aria-live="polite"></div>
+</section>
+
+<section id="library" class="band">
+  <div class="head"><h2>The library</h2><p>Film, sound and the artist's own voice on the series.</p></div>
+  <div class="seg scroll" id="libSeg" role="group" aria-label="Library shelves"></div>
+  <div id="lib" class="shelf"></div>
+</section>
+
+<section id="artist" class="band split">
+  <figure class="portrait"><canvas class="scene" data-scene="crimson" aria-label="Skelevaggio in an ABSTRACTIA gallery"></canvas></figure>
+  <div class="prose"><h2>Maxximillian</h2>
+    <p>Maxximillian is a multidisciplinary artist, performer and software builder. She writes the code, the colour, the interaction and the world around it. Sound design across ABSTRACTIA is by ENDODECA.</p>
+    <p>It began with a wave. She was once swept out to sea, and every single piece since has waves in it.</p>
+    <p>Her art has shown at Miami Art Week, NFT Japan, Beeple's PepeFest and Sabet Stratosphere in Beijing. The Pathless Travel, ABSTRACTIA 319, was on view at Frontera MIAMI during Miami Art Week 2026, presented by One Love Art DAO and Illust AR Studio.</p>
+    <div class="row"><button class="btn" type="button" data-site="artist">Meet the artist</button><button class="btn ghost" type="button" data-site="pathless">Travel the Pathless</button></div></div>
+</section>
+
+<section id="writings" class="band">
+  <div class="head"><h2>Read into it</h2><p>The series keeps a written record too. Everything opens right here.</p></div>
+  <div class="reads" id="reads"></div>
+  <h3 class="sub">The ABSTRACTIA universe</h3>
+  <div class="sites" id="sites"></div>
+</section>
+
+<section id="join" class="band join">
+  <div class="head"><h2>Come stand with it</h2></div>
+  <div class="seg" id="joinSeg" role="group" aria-label="Choose how to join">
+    <button type="button" data-f="patron">Patron of the arts</button><button type="button" data-f="partner">Partner</button><button type="button" data-f="sponsor">Sponsor</button></div>
+
+  <form name="hq-patron" id="f-patron" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="hq-patron"><p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <p class="lead">Letters worth opening. Each one carries something to see, something to claim, or a decision we make together.</p>
+    <div class="fields"><label for="pn">Name<input id="pn" name="name" autocomplete="name"></label><label for="pe">Email<input id="pe" name="email" type="email" required autocomplete="email"></label></div>
+    <fieldset><legend>What should arrive first?</legend><div class="picks">
+      <label><input type="checkbox" name="wants" value="First looks" checked><span>First looks</span></label>
+      <label><input type="checkbox" name="wants" value="Art to claim" checked><span>Art to claim</span></label>
+      <label><input type="checkbox" name="wants" value="A vote" checked><span>A vote</span></label>
+      <label><input type="checkbox" name="wants" value="Invitations"><span>Invitations</span></label></div></fieldset>
+    <fieldset><legend>First vote: which room opens first?</legend><div class="picks">
+      <label><input type="radio" name="vote" value="The Lab"><span>The Lab</span></label><label><input type="radio" name="vote" value="The Deep"><span>The Deep</span></label><label><input type="radio" name="vote" value="The Ascension"><span>The Ascension</span></label><label><input type="radio" name="vote" value="The Tea Room"><span>The Tea Room</span></label></div></fieldset>
+    <button class="btn big gold">Join as a patron</button><p class="msg" role="status"></p>
+  </form>
+
+  <form name="hq-partner" id="f-partner" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="hq-partner"><p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <fieldset><legend>We are a</legend><div class="picks cards" id="ptypes"></div></fieldset>
+    <div class="fields"><label for="an">Name<input id="an" name="name" required autocomplete="name"></label><label for="ao">Organization<input id="ao" name="organization" required autocomplete="organization"></label><label for="ae">Email<input id="ae" name="email" type="email" required autocomplete="email"></label><label for="aw">Website<input id="aw" name="website" inputmode="url" autocomplete="url"></label></div>
+    <label for="am">What we would build together<textarea id="am" name="message" rows="4" required></textarea></label>
+    <button class="btn big gold">Send partner inquiry</button><p class="msg" role="status"></p>
+  </form>
+
+  <form name="hq-sponsor" id="f-sponsor" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="hq-sponsor"><p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <fieldset><legend>We want to sponsor</legend><div class="picks">
+      <label><input type="radio" name="interest" value="A day" checked><span>A day</span></label><label><input type="radio" name="interest" value="A room"><span>A room</span></label><label><input type="radio" name="interest" value="A resident artist"><span>A resident artist</span></label><label><input type="radio" name="interest" value="An event"><span>An event</span></label><label><input type="radio" name="interest" value="Food and drink"><span>Food and drink</span></label><label><input type="radio" name="interest" value="A pop-up arcade"><span>A pop-up arcade</span></label></div></fieldset>
+    <div class="fields"><label for="sn">Name<input id="sn" name="name" required autocomplete="name"></label><label for="so">Brand<input id="so" name="brand" required autocomplete="organization"></label><label for="se">Email<input id="se" name="email" type="email" required autocomplete="email"></label><label for="st">Timing<input id="st" name="timing"></label></div>
+    <label for="sm">What a great result looks like<textarea id="sm" name="message" rows="4"></textarea></label>
+    <button class="btn big gold">Send sponsorship inquiry</button><p class="msg" role="status"></p>
+  </form>
+</section>
+</main>
+
+<footer class="band foot"><p class="mark">ABSTRACTIA</p><p>&copy; 2026 Maxximillian. ABSTRACTIA HQ is an ongoing project. Rooms, objects and programs shown here are in development.</p></footer>
+
+<dialog id="modal" aria-labelledby="mTitle"><div class="mbar"><strong id="mTitle"></strong><button type="button" class="btn small" id="mClose">Close</button></div><div id="mBody"></div></dialog>
+
+<div id="walk" hidden role="dialog" aria-modal="true" aria-label="Walk through ABSTRACTIA HQ">
+  <div id="walkHost"></div>
+  <div class="wtop"><div class="wnote" aria-live="polite"><strong id="wT"></strong><p id="wD"></p></div><div class="row"><button type="button" class="btn small" id="wTour" aria-pressed="false">Tour</button><button type="button" class="btn small" id="wDay">Next day</button><button type="button" class="btn small gold" id="wOut">Exit</button></div></div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <p id="wHelp">Drag to look. W A S D or arrows to walk. Shift to hurry.</p>
+  <div class="wstops scroll" id="wStops"></div>
+</div>
+<div id="live" aria-hidden="true"></div>
+<script>/*DATA*/</script>
+<script>/*PLANES*/</script>
+<script>/*WALK*/</script>
+<script>/*PAGE*/</script>
+</body>
+</html>
