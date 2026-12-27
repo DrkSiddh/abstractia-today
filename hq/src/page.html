@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ABSTRACTIA HQ</title>
-<meta name="claude:search" content="Interactive concept site for ABSTRACTIA HQ, a flagship art installation by Maxximillian. Pick a day and every surface changes, tour the entrances and rooms, and walk a three-level 3D building. Includes nodes, books and stones, a quiz, a film library, and patron, partner and sponsor forms. Dark, cinematic, with gold and full-colour generative art.">
+<meta name="claude:search" content="Interactive concept site for ABSTRACTIA HQ, a flagship art installation by Maxximillian. Pick a day and every surface changes, tour the entrances and rooms, and walk a three-level 3D building with a narrated docent in every room. Includes a 24-stone curator ring, art vending machines, nodes, books and stones, a quiz, a film library, and patron, curator, partner and sponsor forms. Dark, cinematic, with gold and full-colour generative art.">
 <meta name="description" content="ABSTRACTIA HQ: a flagship installation by Maxximillian. A new ABSTRACTIA takes over the building every day of the year.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#040407">
@@ -16,6 +16,7 @@
 <header class="bar">
   <a class="mark" href="#top" aria-label="ABSTRACTIA HQ, back to top">ABSTRACTIA HQ</a>
   <nav id="nav" aria-label="Sections"><a href="#rooms">The house</a><a href="#residency">Residency</a><a href="#objects">Objects</a><a href="#library">Library</a><a href="#artist">Artist</a></nav>
+  <button class="btn small snd" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <button class="btn small walkbtn" type="button">Walk in</button>
   <a class="btn small gold" href="#join">Join</a>
 </header>
@@ -57,7 +58,7 @@
   <figure class="stage wide"><canvas class="scene" id="room" data-scene="court"></canvas><figcaption><strong id="roomT"></strong><span id="roomD"></span></figcaption></figure>
   <div class="seg scroll" id="roomSeg" role="group" aria-label="Choose a room"></div>
   <div class="walkcard">
-    <div><h3>Walk it</h3><p>Three levels, thirteen stops, one set of escalators each way. Drag to look, keys or thumb-stick to move, or let the tour drive.</p></div>
+    <div><h3>Walk it</h3><p>Three levels, fourteen stops, and Odeca, the docent, with a story in every room. Drag to look, keys or thumb-stick to move, or take the narrated tour.</p></div>
     <button class="btn big walkbtn" type="button">Open the doors</button>
   </div>
 </section>
@@ -124,7 +125,7 @@
 <section id="join" class="band join">
   <div class="head"><h2>Come stand with it</h2></div>
   <div class="seg" id="joinSeg" role="group" aria-label="Choose how to join">
-    <button type="button" data-f="patron">Patron of the arts</button><button type="button" data-f="partner">Partner</button><button type="button" data-f="sponsor">Sponsor</button></div>
+    <button type="button" data-f="patron">Patron of the arts</button><button type="button" data-f="curator">Curate an hour</button><button type="button" data-f="partner">Partner</button><button type="button" data-f="sponsor">Sponsor</button></div>
 
   <form name="hq-patron" id="f-patron" method="POST" data-netlify="true" netlify-honeypot="bot-field">
     <input type="hidden" name="form-name" value="hq-patron"><p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -138,6 +139,16 @@
     <fieldset><legend>First vote: which room opens first?</legend><div class="picks">
       <label><input type="radio" name="vote" value="The Lab"><span>The Lab</span></label><label><input type="radio" name="vote" value="The Deep"><span>The Deep</span></label><label><input type="radio" name="vote" value="The Ascension"><span>The Ascension</span></label><label><input type="radio" name="vote" value="The Tea Room"><span>The Tea Room</span></label></div></fieldset>
     <button class="btn big gold">Join as a patron</button><p class="msg" role="status"></p>
+  </form>
+
+  <form name="hq-curator" id="f-curator" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="hq-curator"><p class="hp"><label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <p class="lead">24 Hours of ABSTRACTIA is a day told by twenty-four curators. One hour each, seven pieces each. A curator is not handed a wall. A curator is handed an hour.</p>
+    <div class="fields"><label for="cn">Name<input id="cn" name="name" required autocomplete="name"></label><label for="ce">Email<input id="ce" name="email" type="email" required autocomplete="email"></label>
+    <label for="cl">Where we can see the eye at work<input id="cl" name="link" inputmode="url" autocomplete="url"></label><label for="ch">The hour that calls<select id="ch" name="hour"><option>Any hour</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option><option>VII</option><option>VIII</option><option>IX</option><option>X</option><option>XI</option><option>XII</option><option>XIII</option><option>XIV</option><option>XV</option><option>XVI</option><option>XVII</option><option>XVIII</option><option>XIX</option><option>XX</option><option>XXI</option><option>XXII</option><option>XXIII</option><option>XXIV</option></select></label></div>
+    <label for="cw">Why this eye, why this hour<textarea id="cw" name="message" rows="4" required></textarea></label>
+    <button class="btn big gold">Suggest myself as a curator</button><p class="msg" role="status"></p>
+    <div class="invite"><h3>Know somebody with the eye for it?</h3><p>Send the invitation. It opens on this form, ready for them to suggest themselves.</p><div class="row"><button type="button" class="btn" data-inv="share">Share</button><button type="button" class="btn" data-inv="copy">Copy the link</button><button type="button" class="btn" data-inv="mail">Send by email</button></div><p class="note" role="status" id="invMsg"></p></div>
   </form>
 
   <form name="hq-partner" id="f-partner" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
@@ -165,10 +176,12 @@
 
 <div id="walk" hidden role="dialog" aria-modal="true" aria-label="Walk through ABSTRACTIA HQ">
   <div id="walkHost"></div>
-  <div class="wtop"><div class="wnote" aria-live="polite"><strong id="wT"></strong><p id="wD"></p></div><div class="row"><button type="button" class="btn small" id="wTour" aria-pressed="false">Tour</button><button type="button" class="btn small" id="wDay">Next day</button><button type="button" class="btn small gold" id="wOut">Exit</button></div></div>
+  <div class="wtop"><div class="wnote"><strong id="wT"></strong><p id="wD" tabindex="0"></p><div class="hear"><button type="button" class="btn small" id="wHear" aria-pressed="false">Hear Odeca</button><i id="wBar"><b></b></i></div></div><div class="row"><button type="button" class="btn small" id="wTour" aria-pressed="false">Narrated tour</button><button type="button" class="btn small" id="wDay">Next day</button><button type="button" class="btn small snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button type="button" class="btn small gold" id="wOut">Exit</button></div></div>
   <div id="stick" aria-hidden="true"><i></i></div>
   <p id="wHelp">Drag to look. W A S D or arrows to walk. Shift to hurry.</p>
+  <aside id="near" hidden aria-live="polite"><button type="button" id="nX" aria-label="Close this card">&times;</button><strong id="nT"></strong><p id="nP"></p><div class="row" id="nB"></div></aside>
   <div class="wstops scroll" id="wStops"></div>
+  <div id="hello" hidden><div class="hi"><div class="orb" aria-hidden="true"></div><h2>Welcome in</h2><p id="hiP"></p><button type="button" class="btn big gold" id="hiGo">Tap to continue</button></div></div>
 </div>
 <div id="live" aria-hidden="true"></div>
 <script>/*DATA*/</script>

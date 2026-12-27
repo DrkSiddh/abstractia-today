@@ -4,14 +4,15 @@
   python3 build.py <assets folder>
 
 The assets folder holds plates/ (from greenscreen_planes.py and facades.py),
-art/ (textures captured from the pieces), fonts/, qr.png and walk.min.js.
+art/ (textures captured from the pieces), voice/ (one mp3 per key in docent.json),
+fonts/, qr.png, pic_twentyx.webp, pic_raised.webp, art319.webp and walk.min.js.
 """
 import base64, json, os, sys
 import cv2
 
 A = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = os.path.join(HERE, '..', 'src'); REPO = os.path.join(HERE, '..', '..')
-MIME = dict(webp='image/webp', png='image/png', woff2='font/woff2')
+MIME = dict(webp='image/webp', png='image/png', woff2='font/woff2', mp3='audio/mpeg')
 uri = lambda p: f"data:{MIME[p.rsplit('.', 1)[1]]};base64," + base64.b64encode(open(p, 'rb').read()).decode()
 src = lambda n: open(os.path.join(SRC, n), encoding='utf-8').read()
 
@@ -31,6 +32,8 @@ for t, n, a, b, f in DAYS:
 used = {d[k] for d in days for k in 'ab'}
 planes = json.load(open(f'{A}/plates/planes.json'))
 data = dict(days=days, live=live, art={k: uri(f'{A}/art/{k}.webp') for k in sorted(used)}, planes=planes, qr=uri(f'{A}/qr.png'),
+            voice={k: [*v, uri(f'{A}/voice/{k}.mp3')] for k, v in json.loads(src('docent.json')).items()},
+            hang=dict(twentyx=uri(f'{A}/pic_twentyx.webp'), raised=uri(f'{A}/pic_raised.webp'), p319=uri(f'{A}/art319.webp')),
             pic={k: uri(f'{A}/plates/{k}.webp') for n in planes for k in (n, n + '_m')})
 js = lambda s: s.replace('</script', '<\\/script').replace('<!--', '<\\!--')
 page = src('page.html')
