@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ABSTRACTIA HQ</title>
-<meta name="claude:search" content="Interactive concept site for ABSTRACTIA HQ, a flagship art installation by Maxximillian. Pick a day and every surface changes, tour the entrances and rooms, and walk a three-level 3D building with a narrated docent in every room. Includes a 24-stone curator ring, art vending machines, nodes, books and stones, a quiz, a film library, and patron, curator, partner and sponsor forms. Dark, cinematic, with gold and full-colour generative art.">
+<meta name="claude:search" content="Interactive concept site for ABSTRACTIA HQ, a flagship art installation by Maxximillian. Pick a day and every surface changes, tour the entrances and rooms, and walk a three-level 3D building with a narrated docent in every room. Includes a 24-stone curator ring, three art machines with crimson attendants, a travelling trailer version, the palm-size ABSTRACTIA Vault, nodes, books and stones, a quiz, a film library, and patron, curator, partner and sponsor forms. Dark, cinematic, with gold and full-colour generative art.">
 <meta name="description" content="ABSTRACTIA HQ: a flagship installation by Maxximillian. A new ABSTRACTIA takes over the building every day of the year.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#040407">
@@ -15,7 +15,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
   <a class="mark" href="#top" aria-label="ABSTRACTIA HQ, back to top">ABSTRACTIA HQ</a>
-  <nav id="nav" aria-label="Sections"><a href="#rooms">The house</a><a href="#residency">Residency</a><a href="#objects">Objects</a><a href="#library">Library</a><a href="#artist">Artist</a></nav>
+  <nav id="nav" aria-label="Sections"><a href="#rooms">The house</a><a href="#machines">Machines</a><a href="#residency">Residency</a><a href="#objects">Objects</a><a href="#library">Library</a><a href="#artist">Artist</a></nav>
   <button class="btn small snd" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <button class="btn small walkbtn" type="button">Walk in</button>
   <a class="btn small gold" href="#join">Join</a>
@@ -63,6 +63,16 @@
   </div>
 </section>
 
+<section id="machines" class="band">
+  <div class="head"><h2>The machines look back</h2><p>They dispense art. They have eyes, attendants and excellent posture. ABSTRACTIA runs behind every one of them.</p></div>
+  <figure class="stage wide"><canvas class="scene" id="mach" data-scene="fountain"></canvas><figcaption><strong id="machT"></strong><span id="machD"></span></figcaption></figure>
+  <div class="seg scroll" id="machSeg" role="group" aria-label="Choose a machine"></div>
+  <div class="walkcard">
+    <div><h3>Press one</h3><p>Three of them are running in the Tea Room. Press, watch it reach, and hold what comes down.</p></div>
+    <button class="btn big gold" type="button" data-go="tea">Go to the machines</button>
+  </div>
+</section>
+
 <section id="house" class="band">
   <div class="head"><h2>What happens here</h2></div>
   <div class="ledger" id="ledger"></div>
@@ -79,7 +89,10 @@
 </section>
 
 <section id="trail" class="band">
-  <div class="head"><h2>One idea, any scale</h2><p>The flagship is the high end. At the other end are the pop-up arcades: arches that run ABSTRACTIA and form a trail we walk through or drive through, shaped to the ground they stand on.</p></div>
+  <div class="head"><h2>One idea, any scale</h2><p>The flagship is the high end. At the other end are the pop-up arcades: arches that run ABSTRACTIA and form a trail we walk through or drive through, shaped to the ground they stand on. In between, ABSTRACTIA has wheels.</p></div>
+  <figure class="stage"><canvas class="scene" id="road" data-scene="wheels"></canvas><figcaption><strong id="roadT"></strong><span id="roadD"></span></figcaption></figure>
+  <div class="controls"><div class="seg" id="roadSeg" role="group" aria-label="Choose a travelling version"></div><span id="roadSay"></span></div>
+  <p class="note gap">Concept visualizations.</p>
   <div class="frames" id="frames"></div>
 </section>
 
@@ -87,10 +100,16 @@
   <div class="head"><h2>ABSTRACTIA in the hand</h2><p>The series is digital. These are the physical forms, made by the artist.</p></div>
   <div class="objs">
     <article class="obj big"><canvas data-obj="node" width="900" height="700" aria-label="A turning ABSTRACTIA Node"></canvas><div><h3>ABSTRACTIA Nodes</h3><p>A complete series inside one hand-built object, with its own container and display. One Node carries all 365 days of ABSTRACTIA; its companion carries 24 Hours of ABSTRACTIA in full.</p><p>Edition of five. Two are available, for institutions and serious collections.</p><button class="btn" type="button" data-ask="partner" data-pick="Institutional partner" data-note="ABSTRACTIA Nodes">Inquire about a Node</button></div></article>
+    <article class="obj big flip"><img id="vaultPic" alt="ABSTRACTIA Vault. A palm-size device with its own Wi-Fi, two phones connected to it."><div><h3>The ABSTRACTIA Vault</h3><p>All 365 in one device that fits in the palm. It makes its own Wi-Fi. No internet, no password. We connect nearby and the whole year opens in the browser.</p><p>A storage partner keeps the archive behind it.</p><button class="btn" type="button" id="vaultGo">See what we are building</button></div></article>
     <article class="obj"><canvas data-obj="book" width="700" height="520" aria-label="The Big A$$ Book of ABSTRACTIA"></canvas><div><h3>The Big A$$ Book of ABSTRACTIA</h3><p>All 365, in print, activated in augmented reality. It earns its name. Its companion volume holds 24 Hours of ABSTRACTIA.</p></div></article>
     <article class="obj"><canvas data-obj="stone" width="700" height="520" aria-label="Three hand-painted Stones of ABSTRACTIA"></canvas><div><h3>Stones of ABSTRACTIA</h3><p>One stone, one ABSTRACTIA. Hand-painted, one of a kind, egg-sized to palm-sized. Touch a phone to it and the matching piece opens. Made for the desk, the hand or the pocket.</p></div></article>
     <article class="obj"><canvas data-obj="robe" width="700" height="520" aria-label="ABSTRACTIA robes"></canvas><div><h3>ABSTRACTIA to live in</h3><p>Robes, pajamas, lounge sets, bedsheets and curtains. It is a real look, especially for dancers and entertainers.</p></div></article>
   </div>
+</section>
+
+<section id="also" class="band">
+  <div class="head"><h2>You may also like</h2><p>A second shop inside the first, for companion art. Maxximillian's other machines hold the floor while the curation begins.</p></div>
+  <div class="cabs" id="cabs"></div>
 </section>
 
 <section id="learn" class="band split">

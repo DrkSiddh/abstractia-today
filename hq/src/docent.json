@@ -44,8 +44,8 @@
   "This is the Node room. An ABSTRACTIA Node holds an entire series, all three hundred and sixty-five days, inside one physical object. Its companion holds Twenty-four Hours of ABSTRACTIA in full. Both are built by the artist, by hand, each in its own container and display. The edition is five. Two are available, for institutions and serious collections. Step inside the Nodes experience, or ask about one right here."
  ],
  "storage": [
-  "The storage partner",
-  "Art this alive needs a home that lasts. Every ABSTRACTIA is a single file, whole and complete, and that makes it ready for decentralized storage. We're inviting a storage partner to keep the archive with us: the three hundred and sixty-five, and the Twenty-four Hours. The vault goes on show, as part of the exhibition. Tap to see what we're building together."
+  "The ABSTRACTIA Vault",
+  "This is the ABSTRACTIA Vault. It fits in the palm of a hand, and it holds all three hundred and sixty-five. It makes its own Wi-Fi. No internet. No password. Connect nearby, and the whole year opens in the browser. Behind it, three hundred and sixty-five lights, one for every day. We're inviting a storage partner to keep the archive with us: the year, and the Twenty-four Hours. Tap, and see what we're building together."
  ],
  "cinema": [
   "The Library",
@@ -57,11 +57,11 @@
  ],
  "tea": [
   "The Tea Room",
-  "This is the ABSTRACTIA Tea Room. Tea, coconut water, and plant-based food, dispensed with care for us and for the planet. And these machines hold something else as well. Two of them serve art. Walk up, press the button, and watch what drops."
+  "This is the ABSTRACTIA Tea Room. Tea, coconut water, and plant-based food, dispensed with care for us and for the planet. And the machines on the far wall hold something else. They serve art. Don't mind the eyes. They follow everybody."
  ],
  "vend": [
   "The art machines",
-  "These machines deliver ABSTRACTIA. Press, and a piece comes down the chute in three dimensions. Turn it. Look at it from every side. One machine holds sculpture. The other holds a digital canvas. When minting opens, the piece goes from the tray to a digital wallet. Today, we're watching the machine rehearse."
+  "These are the art machines, and yes, they are looking at us. The one with the teal eyes dispenses sculpture. The one with the red eyes, by the falling water, drops a digital canvas. And the claw in the middle? The claw has its own opinion. Press, and watch it reach. Whatever comes down, hold it, turn it, look at it from every side. When minting opens, it goes from the tray to a digital wallet. Today, the machines are rehearsing. The attendants in red have seen it all before."
  ],
  "learn": [
   "Learn",
@@ -98,5 +98,17 @@
  "raised": [
   "RAISED",
   "This is RAISED, the ABSTRACTIA Nodes proposal. One ABSTRACTIA is split at birth into identical septuplets, and each one is raised by a different world. The Moon. The Earth's own tremors. The market's fear and greed. The artist's heartbeat. The circle of owners. And two rooms still to be revealed. Same code. Seven homes. So who does each one become? Tap, step in, and read their faces."
+ ],
+ "wrap": [
+  "The wrapping arms",
+  "Look through the glass. Two arms, a set of gold gears, and a black and gold box. This is where an order from the shop gets wrapped, and we can stand right here and watch it happen. Paper. Ribbon. Seal. Then it ships home, and we leave with our hands free."
+ ],
+ "cabinets": [
+  "More machines",
+  "Three more cabinets, all by Maxximillian. Skelevaggio has a private machine: jewelled skulls under glass, behind a velvet rope. Superkind Toy Company runs a crystal claw. And Comedian in Transit is a pair of bananas in a clear case, with a clip on top, dressed to travel. Same artist. Different sense of humour. Tap a cabinet for a closer look."
+ ],
+ "wheels": [
+  "ABSTRACTIA on wheels",
+  "ABSTRACTIA travels. This is the version on wheels: a trailer with glass walls, a resident creating inside, claw machines down the side, and a wall of art under the string lights. It pulls up, it opens, and the lot becomes a gallery. On a convention floor, it becomes a carpet of light and arches we walk through. And when the day has been long, there are hammocks. Lie back, put on the headset, and stay a while."
  ]
 }

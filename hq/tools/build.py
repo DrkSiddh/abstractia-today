@@ -5,7 +5,7 @@
 
 The assets folder holds plates/ (from greenscreen_planes.py and facades.py),
 art/ (textures captured from the pieces), voice/ (one mp3 per key in docent.json),
-fonts/, qr.png, pic_twentyx.webp, pic_raised.webp, art319.webp and walk.min.js.
+fonts/, qr.png, pic_twentyx.webp, pic_raised.webp, pic_vault.webp, art319.webp and walk.min.js.
 """
 import base64, json, os, sys
 import cv2
@@ -33,7 +33,7 @@ used = {d[k] for d in days for k in 'ab'}
 planes = json.load(open(f'{A}/plates/planes.json'))
 data = dict(days=days, live=live, art={k: uri(f'{A}/art/{k}.webp') for k in sorted(used)}, planes=planes, qr=uri(f'{A}/qr.png'),
             voice={k: [*v, uri(f'{A}/voice/{k}.mp3')] for k, v in json.loads(src('docent.json')).items()},
-            hang=dict(twentyx=uri(f'{A}/pic_twentyx.webp'), raised=uri(f'{A}/pic_raised.webp'), p319=uri(f'{A}/art319.webp')),
+            hang=dict(twentyx=uri(f'{A}/pic_twentyx.webp'), raised=uri(f'{A}/pic_raised.webp'), vault=uri(f'{A}/pic_vault.webp'), p319=uri(f'{A}/art319.webp')),
             pic={k: uri(f'{A}/plates/{k}.webp') for n in planes for k in (n, n + '_m')})
 js = lambda s: s.replace('</script', '<\\/script').replace('<!--', '<\\!--')
 page = src('page.html')

@@ -7,13 +7,17 @@ For each picture in scenes.py this writes
 and planes.json, a triangle mesh per screen, so each screen carries the art on
 its own plane and in its own perspective.
 
-  python3 greenscreen_planes.py <folder of pictures> <output folder>
+  python3 greenscreen_planes.py <folder of pictures> <output folder> [names]
 """
 import json, os, sys
 import cv2
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
-from scenes import SCENES, CELLS
+from scenes import SCENES, CELLS, MACHINES
+
+
+SANS = os.environ.get('SIGN_FONT', '/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf')   # any condensed sans; Oswald Medium matches the cabinets
 
 
 def homography(q):
@@ -22,11 +26,11 @@ def homography(q):
     return [1 / float(H[2] @ [u, v, 1]) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))]
 
 
-def quad(q, aspect):
+def quad(q, aspect, o=None):
     w = homography(q)
     uv = ((0, 0), (1, 0), (1, 1), (0, 1))
     v = [[q[2 * i], q[2 * i + 1], uv[i][0], uv[i][1], round(w[i], 5)] for i in range(4)]
-    return dict(v=v, i=[0, 1, 2, 0, 2, 3], a=aspect)
+    return dict(v=v, i=[0, 1, 2, 0, 2, 3], a=aspect, **{k: v for k, v in (o or {}).items() if k in 'tk'})
 
 
 def grid(rows, aspect):
@@ -91,14 +95,25 @@ def tunnel(cx, spring, rx, ry, base):
 
 
 def prepare(im, sc, scale=1):
-    im = im.astype(np.float32)
+    # a picture that arrives with its screens already cut out carries its own matte
+    cut = 1 - im[..., 3].astype(np.float32) / 255 if im.ndim == 3 and im.shape[2] == 4 else None
+    im = im[..., :3].astype(np.float32)
     H, W = im.shape[:2]
     b, g, r = im[..., 0], im[..., 1], im[..., 2]
     k = g - np.maximum(b, r)
     ref = sc.get('key', 200)
     a = np.clip((k / ref - .30) / .5, 0, 1)
+    for q, asp, *o in sc.get('q', []):
+        o = o[0] if o else {}
+        if not ({'key', 'solid'} & set(o)) and cut is None: continue
+        here = np.zeros((H, W), np.uint8); cv2.fillConvexPoly(here, np.int32(np.float32(q).reshape(4, 2).round()), 1)
+        if cut is not None: a = np.where(here > 0, cut, a)
+        elif 'key' in o: a = np.where(here > 0, np.clip((k / o['key'] - .30) / .5, 0, 1), a)      # a dimmer screen in a brighter room
+        else:                                                                                       # a lit screen we cover edge to edge
+            r_ = o['solid']; soft = cv2.erode(here, np.ones((2 * r_ + 1,) * 2)); soft = cv2.dilate(soft, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r_ + 1,) * 2))
+            a = np.maximum(a * (1 - here), cv2.GaussianBlur(soft.astype(np.float32), (0, 0), .8))
     solid = k > .55 * ref
-    meshes = [quad(q, asp) for q, asp in sc.get('q', [])]
+    meshes = [quad(*q) for q in sc.get('q', [])]
     meshes += [side_patch(*s) for s in sc.get('sides', [])]
     meshes += [arch(*s) for s in sc.get('arch', [])]
     if 'tunnel' in sc: meshes.append(tunnel(*sc['tunnel']))
@@ -118,11 +133,17 @@ def prepare(im, sc, scale=1):
         dots = cv2.dilate(np.isin(lab, fill).astype(np.uint8), np.ones((3, 3))) > 0
         a[dots & (region > 0)] = 1
     a *= region
+    if cut is not None: im = im * (1 - np.maximum(cut, 0)[..., None])
     keep = np.zeros((H, W), np.uint8)
     for poly in sc.get('guard', []): cv2.fillPoly(keep, [np.int32(poly).reshape(-1, 2)], 1)
     keep = cv2.erode(keep, np.ones((9, 9)))
     keep = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.5)
     if keep.any(): a *= np.where((keep > .5) & (k < .8 * ref), 0, 1)
+    held = np.zeros((H, W), np.uint8)              # green that belongs to the picture: neon, velvet, circuitry
+    for poly in sc.get('hold', []): cv2.fillPoly(held, [np.int32(poly).reshape(-1, 2)], 1)
+    held = cv2.GaussianBlur(held.astype(np.float32), (0, 0), 1.5)
+    if 'bright' in sc: held = np.maximum(held, cv2.GaussianBlur(np.clip((g - sc['bright']) / 25, 0, 1) * region, (0, 0), .7))
+    a = a * (1 - np.clip(held, 0, 1)); keep = np.maximum(keep, np.clip(held, 0, 1))
     glow = np.clip(k, 0, None) * (1 - a) * (1 - keep) / 110
     out = im.copy()
     clean = np.minimum(g, np.maximum(b, r) + 2)
@@ -141,10 +162,41 @@ def prepare(im, sc, scale=1):
     return out.clip(0, 255).astype(np.uint8), aux, meshes
 
 
-def main(src, dst):
+def relabel(im, sc):
+    """Set a sign again where the lettering came out wrong: patch, then type.
+
+    Each entry is (box or four corners, text, ink, patch or None[, font]).
+    A patch with no text may have any number of corners."""
+    if 'type' not in sc: return im
+    rgb = cv2.cvtColor(im[..., :3], cv2.COLOR_BGR2RGB).astype(np.float32)
+    tint = lambda c: np.float32([int(c[i:i + 2], 16) for i in (1, 3, 5)])
+    for at, text, ink, back, *font in sc['type']:
+        q = np.float32(at if len(at) > 4 else (at[0], at[1], at[2], at[1], at[2], at[3], at[0], at[3])).reshape(-1, 2)
+        def lay(mask, col):
+            nonlocal rgb
+            rgb = rgb * (1 - mask[..., None]) + tint(col) * mask[..., None]
+        if back:
+            m = np.zeros(rgb.shape[:2], np.uint8); cv2.fillPoly(m, [np.int32(q.round())], 1); lay(cv2.GaussianBlur(m.astype(np.float32), (0, 0), .7), back)
+        if not text: continue
+        w, h = int(4 * np.linalg.norm(q[1] - q[0])), int(4 * np.linalg.norm(q[3] - q[0])); size = h
+        tile = Image.new('L', (w, h)); d = ImageDraw.Draw(tile)
+        while True:
+            f = ImageFont.truetype(font[0] if font else SANS, size); b = d.textbbox((0, 0), text, font=f)
+            if b[2] - b[0] <= w and b[3] - b[1] <= h or size < 7: break
+            size -= 1
+        d.text(((w - b[0] - b[2]) / 2, (h - b[1] - b[3]) / 2), text, font=f, fill=255)
+        H = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), q * 4)
+        big = cv2.warpPerspective(np.array(tile), H, (rgb.shape[1] * 4, rgb.shape[0] * 4), flags=cv2.INTER_LINEAR)
+        lay(cv2.resize(big, (rgb.shape[1], rgb.shape[0]), interpolation=cv2.INTER_AREA).astype(np.float32) / 255, ink)
+    out = im.copy(); out[..., :3] = cv2.cvtColor(rgb.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+    return out
+
+
+def main(src, dst, *only):
     os.makedirs(dst, exist_ok=True)
-    planes = {}
-    jobs = [(n, cv2.imread(os.path.join(src, s['f'])), s, 1) for n, s in SCENES.items()]
+    old = f'{dst}/planes.json'
+    planes = json.load(open(old)) if only and os.path.exists(old) else {}
+    jobs = [(n, cv2.imread(os.path.join(src, s['f']), cv2.IMREAD_UNCHANGED), s, s.get('scale', 1)) for n, s in {**SCENES, **MACHINES}.items()]
     sheet = cv2.imread(os.path.join(src, '4.jpg'))
     for n, s in CELLS.items():
         x, y = (0, 501, 1002, 1503)[(n - 1) % 4], (0, 279, 560, 843)[(n - 1) // 4]
@@ -152,7 +204,12 @@ def main(src, dst):
         c = cv2.copyMakeBorder(c, 0, 275 - c.shape[0], 0, 496 - c.shape[1], cv2.BORDER_REPLICATE)
         jobs.append((f'frame{n:02d}', c, dict(key=205, dots=20, **s), 2))
     for name, im, s, scale in jobs:
-        plate, aux, meshes = prepare(im, s, scale)
+        if only and name not in only: continue
+        plate, aux, meshes = prepare(relabel(im, s), s, scale)
+        if 'crop' in s:                            # keep the part that reads
+            x0, y0, x1, y1 = s['crop']; q = [round(v * scale) for v in s['crop']]
+            plate, aux = (v[q[1]:q[3], q[0]:q[2]] for v in (plate, aux)); im = im[y0:y1, x0:x1]
+            for me in meshes: me['v'] = [[x - x0, y - y0, *r] for x, y, *r in me['v']]
         cv2.imwrite(f'{dst}/{name}.webp', plate, [cv2.IMWRITE_WEBP_QUALITY, 82])
         cv2.imwrite(f'{dst}/{name}_m.webp', aux, [cv2.IMWRITE_WEBP_QUALITY, 80])
         planes[name] = dict(w=im.shape[1], h=im.shape[0], m=meshes)
@@ -161,4 +218,4 @@ def main(src, dst):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])
