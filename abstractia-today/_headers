@@ -1,0 +1,4 @@
+# abstractiaxr.art/w?=N reads works from here: it opens the website's copy of a work (works/copies.json), which costs
+# nothing to serve on Cloudflare, instead of spending the Netlify site's credits on every download.
+/works/*
+  Access-Control-Allow-Origin: *

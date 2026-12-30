@@ -69,11 +69,21 @@ the row in Supabase makes its entry unnecessary. An `ar://<id>` address opens fr
 ### Works published by the Machine
 
 The Machine publishes a work to the abstractiaxr Netlify site and writes `https://abstractiaxr.art/w?=N` into its
-row. That address stays the work's own address. When the work's file is also in `works/` and listed in `LOCAL_COPY`
-in `index.html`, the gallery opens the copy on this site instead. Cloudflare serves it for free, where the Netlify site
-spends its monthly credits on every download. To add one: put the published HTML in `works/` as
-`N ABSTRACTIA Title.html` (the Split big works action, or `python3 tools/split-big-works.py`, splits it if it is over
-25 MiB), then add `N: 'N ABSTRACTIA Title.html'` to `LOCAL_COPY`.
+row. That address stays the work's own address: the work, full screen, on its own. `abstractia.today/?w=N` shows the
+same work framed in this site. When the work's file is also in `works/` and listed in `works/copies.json`, both open
+the copy here instead, because Cloudflare serves it for free while the Netlify site spends its monthly credits on
+every download:
+
+- the gallery uses every copy the list names;
+- abstractiaxr.art/w?=N uses a copy only when its `version` is the version published there (the `version` in
+  `https://abstractiaxr.netlify.app/api/w/N`). After a republish the old copy no longer matches, so that page goes
+  back to Netlify's pieces until the copy is replaced and its `version` updated. A copy listed without a `version`
+  (357 and 359, your own uploads, which differ a little from what was published) is used by the gallery only.
+
+To add one: put the published HTML in `works/` as `N ABSTRACTIA Title.html` (the Split big works action, or
+`python3 tools/split-big-works.py`, splits it if it is over 25 MiB), then add a line to `works/copies.json`:
+`"N": { "file": "N ABSTRACTIA Title.html", "version": "<version from /api/w/N>" }`. `_headers` lets abstractiaxr.art
+read the folder.
 
 ## QR Claim Flow
 
