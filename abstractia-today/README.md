@@ -66,6 +66,15 @@ nearest work that does open (today's work falls back to the "Day N is coming" sc
 visitors. Rows renamed in `works/` after their row was written are mapped in `PATH_FIX` in `index.html`; fixing
 the row in Supabase makes its entry unnecessary. An `ar://<id>` address opens from Arweave.
 
+### Works published by the Machine
+
+The Machine publishes a work to the abstractiaxr Netlify site and writes `https://abstractiaxr.art/w?=N` into its
+row. That address stays the work's own address. When the work's file is also in `works/` and listed in `LOCAL_COPY`
+in `index.html`, the gallery opens the copy on this site instead. Cloudflare serves it for free, where the Netlify site
+spends its monthly credits on every download. To add one: put the published HTML in `works/` as
+`N ABSTRACTIA Title.html` (the Split big works action, or `python3 tools/split-big-works.py`, splits it if it is over
+25 MiB), then add `N: 'N ABSTRACTIA Title.html'` to `LOCAL_COPY`.
+
 ## QR Claim Flow
 
 Each physical item (claw machine ball, etc.) has a UUID in the `machine_items` table.  
