@@ -730,17 +730,11 @@ const PATH_FIX={
   47:['47 Abstractia XLVII Holiday Chili Pepa.html','47 Abstractia Chili Pepa.html'],
   78:['78 Abstractia.html','78 Psilocybin Abstractia.html']
 };
-// Works the Machine published (their rows say abstractiaxr.art/w?=N) that also have a copy in works/ here. The gallery
-// opens the copy on this site, which costs nothing to serve, instead of the Netlify site, which spends its credits.
-// Rows stay as they are, so abstractiaxr.art/w?=N keeps working as the work's own address. Add a work here once its
-// file is in works/ (big ones are split into parts by tools/split-big-works.py).
-const LOCAL_COPY={
-  357:'357 ABSTRACTIA Emancipation.html',
-  358:'358 ABSTRACTIA Petals of Awareness.html',
-  359:'359 ABSTRACTIA Gathering Faculties.html',
-  360:'360 ABSTRACTIA Gold Snake Rising.html',
-  363:'363 ABSTRACTIA Kah POW!.html'
-};
+// Works the Machine published (their rows say abstractiaxr.art/w?=N) that also have a copy in works/ here, listed in
+// works/copies.json. The gallery opens the copy on this site, which costs nothing to serve, instead of the Netlify
+// site, which spends its credits. Rows stay as they are, so abstractiaxr.art/w?=N keeps working as the work's own
+// address; that page reads the same list. boot() fills this in.
+const LOCAL_COPY={};
 // Address of a work's file. Files on this site load from whatever host the visitor is on (abstractia.today,
 // pages.dev or a preview), so the page can tell when a file is missing. ar://<id> opens from Arweave.
 function workURL(w){
@@ -784,11 +778,13 @@ getUID();
 
 /* ---------- BOOT ---------- */
 async function boot(){
+  const copies=fetch('/works/copies.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};});
   try{
     const r=await fetch(SB_URL+'/rest/v1/works?select=number,numeral,title,slug,html_github_url,collect_url,description,article_url,social_urls&published=eq.true&number=lte.'+today+'&order=number.asc',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
     works=await r.json();
   }catch(e){works=[];}
   if(!Array.isArray(works))works=[];
+  try{const c=await copies;for(const k in c){if(/^\d+$/.test(k)&&c[k]&&c[k].file)LOCAL_COPY[+k]=String(c[k].file);}}catch(e){}
   works=works.map(function(w){w.html_github_url=workURL(w);return w;}).filter(function(w){return !!w.html_github_url;});
 
   buildWall();
