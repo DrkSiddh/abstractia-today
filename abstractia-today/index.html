@@ -779,6 +779,9 @@ let currentNumber=0;
 let captureSource='saved';
 let mode='stage';
 const today=getDayOfYear();
+// The series ran through 2026, one work a day. From 2027 the day count starts again but every work stays open;
+// during 2026 a work still waits for its day.
+const openUpTo=new Date().getFullYear()>2026?366:today;
 
 document.getElementById('topDay').textContent='Day '+today;
 positionDayTag();
@@ -791,12 +794,14 @@ getUID();
 async function boot(){
   const copies=fetch('/works/copies.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};});
   try{
-    const r=await fetch(SB_URL+'/rest/v1/works?select=number,numeral,title,slug,html_github_url,collect_url,description,article_url,social_urls&published=eq.true&number=lte.'+today+'&order=number.asc',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
+    const r=await fetch(SB_URL+'/rest/v1/works?select=number,numeral,title,slug,html_github_url,collect_url,description,article_url,social_urls&published=eq.true&number=lte.'+openUpTo+'&order=number.asc',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
     works=await r.json();
   }catch(e){works=[];}
   if(!Array.isArray(works))works=[];
   try{const c=await copies;for(const k in c){if(/^\d+$/.test(k)&&c[k]&&c[k].file)LOCAL_COPY[+k]=String(c[k].file);}}catch(e){}
   works=works.map(function(w){w.html_github_url=workURL(w);return w;}).filter(function(w){return !!w.html_github_url;});
+  // oldest to newest: the numbers after today are last year's, so they come before this year's days
+  works.sort(function(a,b){return (a.number<=today)-(b.number<=today)||a.number-b.number;});
 
   buildWall();
   const wt=document.getElementById('wallToggle');
@@ -870,7 +875,7 @@ function showWork(idx,initial){
 
   renderActions(w);
   renderNav(idx);
-  document.getElementById('dayCtr').textContent=w.number+' / '+today;
+  document.getElementById('dayCtr').textContent=w.number+' / '+Math.min(openUpTo,365);
 
   if(initial && !sessionStorage.getItem(ENTERED_KEY)){showGate();}
   else{hideGate();}
