@@ -371,7 +371,18 @@ body{background:var(--void)}
 .notify-input:focus,.capture-input:focus{border-color:#fff;box-shadow:var(--ice-shadow),0 0 0 4px rgba(159,220,255,0.2)}
 .notify-success{color:var(--ice2)}
 .throwback-label{border-top:1px solid var(--frostline)}
-@media(max-width:620px){.no-work-content{padding:26px 16px}#no-work{padding-top:150px}}
+@media(max-width:620px){
+  .no-work-content{padding:26px 16px;width:100%;box-sizing:border-box}
+  #no-work{padding-left:16px;padding-right:16px}
+  .notify-input{min-width:0;width:100%;flex:1 1 100%;box-sizing:border-box}
+  /* the menu keeps one row and the day tag stays on screen; the card starts below them */
+  #no-work{padding-top:calc(max(12px,env(safe-area-inset-top)) + 134px)}
+  .tb-logo{font-size:clamp(24px,8vw,34px)}
+  .day-tag{font-size:clamp(17px,5.6vw,30px)}
+  .tb-controls{flex-wrap:nowrap;gap:clamp(5px,1.8vw,8px)}
+  .tb-controls .tb-btn{height:52px;min-width:44px;padding:0 clamp(4px,2.7vw,12px);font-size:clamp(15px,5.2vw,22px)}
+  .tb-btn .cnt{font-size:inherit}
+}
 
 /* ---- the wheel, restyled, still the same wheel ---- */
 #unavail{background:radial-gradient(ellipse at 50% 42%,rgba(120,190,255,0.14),transparent 62%),rgba(3,8,18,0.42)}
@@ -1223,7 +1234,7 @@ function positionDayTag(){
   const logo=document.querySelector('.tb-logo'), tag=document.getElementById('topDay');
   if(!logo||!tag)return;
   const r=logo.getBoundingClientRect();
-  tag.style.left=Math.round(r.right+34)+'px';
+  tag.style.left=Math.round(r.right+(window.innerWidth<=620?14:34))+'px';
   tag.style.top=Math.round(r.top+(r.height-tag.offsetHeight)/2)+'px';
 }
 
