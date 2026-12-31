@@ -68,6 +68,10 @@ the row in Supabase makes its entry unnecessary. An `ar://<id>` address opens fr
 
 ### Works published by the Machine
 
+The gallery also reads the abstractiaxr site's own list (`https://abstractiaxr.netlify.app/api/website-list`) and merges it
+into the catalog (`mergeArchive` in `index.html`). A work whose row the database refused still shows, one hidden in the dex
+doesn't, and if the list doesn't answer in 5 seconds the gallery goes on with the catalog alone.
+
 The Machine publishes a work to the abstractiaxr Netlify site and writes `https://abstractiaxr.art/w?=N` into its
 row. That address stays the work's own address: the work, full screen, on its own. `abstractia.today/?w=N` shows the
 same work framed in this site. When the work's file is also in `works/` and listed in `works/copies.json`, both open

@@ -745,7 +745,7 @@ const PATH_FIX={
 // works/copies.json. The gallery opens the copy on this site, which costs nothing to serve, instead of the Netlify
 // site, which spends its credits. Rows stay as they are, so abstractiaxr.art/w?=N keeps working as the work's own
 // address; that page reads the same list. boot() fills this in.
-const LOCAL_COPY={};
+const LOCAL_COPY={},LOCAL_COPY_VERSION={};
 // Address of a work's file. Files on this site load from whatever host the visitor is on (abstractia.today,
 // pages.dev or a preview), so the page can tell when a file is missing. ar://<id> opens from Arweave.
 function workURL(w){
@@ -790,15 +790,50 @@ document.getElementById('noWorkDay').textContent=today;
 updateSavedCount();
 getUID();
 
+/* ---------- WORKS THE MACHINE PUBLISHED ----------
+   Publish stores the work on the abstractiaxr site and writes its catalog row. When the database refuses the row (it is
+   read-only for the public key), the work is still in that site's own list, so the gallery reads both: a day with no row
+   takes the archive's entry; "over" means the archive has news the row couldn't take; "hidden" takes a work off.
+   If the list doesn't answer in time the gallery goes on with the catalog alone. */
+const ARCHIVE_LIST='https://abstractiaxr.netlify.app/api/website-list';
+async function archiveList(){
+  const c=new AbortController(),t=setTimeout(function(){c.abort();},5000);
+  try{
+    const r=await fetch(ARCHIVE_LIST,{signal:c.signal});
+    const j=r.ok?await r.json():null;
+    return j&&Array.isArray(j.works)?j.works:[];
+  }catch(e){return [];}
+  finally{clearTimeout(t);}
+}
+function mergeArchive(rows,list){
+  const by=new Map(rows.map(function(w){return [w.number,w];}));
+  list.forEach(function(a){
+    if(!a||!Number.isInteger(a.number))return;
+    if(a.hidden){by.delete(a.number);return;}
+    if(a.number>today||!/^https:\/\/(?:www\.)?abstractiaxr\.(?:art|netlify\.app)\/w\?=\d{1,3}$/.test(a.html_github_url||''))return;
+    // a copy in works/ made from an earlier version is out of date once the work is published again
+    const c=LOCAL_COPY_VERSION[a.number];
+    if(c&&a.version&&c!==a.version)delete LOCAL_COPY[a.number];
+    const row=by.get(a.number);
+    if(row&&!a.over)return;
+    const take={};
+    ['number','numeral','title','slug','html_github_url','collect_url','article_url','social_urls'].forEach(function(k){if(a[k]!=null&&!(k==='title'&&a[k]==='TBA'&&row))take[k]=a[k];});
+    by.set(a.number,Object.assign({description:null,collect_url:null,article_url:null,social_urls:null},row||{},take));
+  });
+  return Array.from(by.values()).sort(function(x,y){return x.number-y.number;});
+}
+
 /* ---------- BOOT ---------- */
 async function boot(){
+  const archive=archiveList();
   const copies=fetch('/works/copies.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};});
   try{
     const r=await fetch(SB_URL+'/rest/v1/works?select=number,numeral,title,slug,html_github_url,collect_url,description,article_url,social_urls&published=eq.true&number=lte.'+openUpTo+'&order=number.asc',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
     works=await r.json();
   }catch(e){works=[];}
   if(!Array.isArray(works))works=[];
-  try{const c=await copies;for(const k in c){if(/^\d+$/.test(k)&&c[k]&&c[k].file)LOCAL_COPY[+k]=String(c[k].file);}}catch(e){}
+  try{const c=await copies;for(const k in c){if(/^\d+$/.test(k)&&c[k]&&c[k].file){LOCAL_COPY[+k]=String(c[k].file);if(c[k].version)LOCAL_COPY_VERSION[+k]=String(c[k].version);}}}catch(e){}
+  try{works=mergeArchive(works,await archive);}catch(e){}
   works=works.map(function(w){w.html_github_url=workURL(w);return w;}).filter(function(w){return !!w.html_github_url;});
   // oldest to newest: the numbers after today are last year's, so they come before this year's days
   works.sort(function(a,b){return (a.number<=today)-(b.number<=today)||a.number-b.number;});
