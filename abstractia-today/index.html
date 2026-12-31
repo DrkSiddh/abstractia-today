@@ -2233,6 +2233,37 @@ function drawBrochure(w){
   return cv;
 }
 
+/* ===== ABSTRACTIA · saving a file, for real =====
+   The same function in the arcade, the Machine and its preview. It used to click a download link and announce success;
+   a browser that dropped the download did it in silence. Now, in order:
+     phone or tablet   the share sheet
+     Chrome, Edge …    a save window that asks where; the file is written, closed, read back and its size checked
+     anything else     the browser's own download, and the answer says so: that can't be seen from a page
+   Returns { how: 'saved' | 'shared' | 'cancelled' | 'browser', name, size, url }. Never throws. */
+var __abxKeptUrl;
+async function __abxKeep(blob, name) {
+  var ext = (/\.[a-z0-9]+$/i.exec(name) || ['.bin'])[0].toLowerCase(), type = String(blob.type || '').split(';')[0] || 'application/octet-stream', out = { how: 'browser', name: name, size: blob.size, url: '' };
+  if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches && navigator.canShare) {
+    try { var f = new File([blob], name, { type: type }); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); out.how = 'shared'; return out; } }
+    catch (e) { if (e && e.name === 'AbortError') { out.how = 'cancelled'; return out; } }
+  }
+  var wins = [window]; try { if (parent !== window && parent.document) wins.push(parent); } catch (e) {}
+  for (var k = 0; k < wins.length; k++) {
+    if (typeof wins[k].showSaveFilePicker !== 'function') continue;
+    var h, acc = {}; acc[type] = [ext];
+    try { h = await wins[k].showSaveFilePicker({ id: 'abstractia-saves', startIn: 'downloads', suggestedName: name, types: [{ description: ext.slice(1).toUpperCase() + ' file', accept: acc }] }); }
+    catch (e) { if (e && e.name === 'AbortError') { out.how = 'cancelled'; return out; } console.info('ABSTRACTIA: no save window here:', (e && e.message) || e); continue; }
+    try {
+      var w = await h.createWritable(); await w.write(blob); await w.close();
+      var got = await h.getFile(); if (got.size !== blob.size) throw new Error('only ' + got.size + ' of ' + blob.size + ' bytes arrived');
+      out.how = 'saved'; out.name = h.name || name; return out;
+    } catch (e) { out.why = (e && e.message) || String(e); console.warn('ABSTRACTIA: the file could not be written there:', out.why); break; }
+  }
+  if (__abxKeptUrl) URL.revokeObjectURL(__abxKeptUrl);
+  out.url = __abxKeptUrl = URL.createObjectURL(blob);              // kept until the next save, so a slow browser can still read it
+  var a = document.createElement('a'); a.href = out.url; a.download = name; a.rel = 'noopener'; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 4000);
+  return out;
+}
 async function downloadBrochure(n){
   if(!n){receipt('Pick a work first',false);return;}
   var w=works.find(function(x){return x.number===n;});
@@ -2250,12 +2281,10 @@ async function downloadBrochure(n){
   }catch(e){}
   var cv=drawBrochure(w);
   var t=((w.title&&w.title!=='TBA')?w.title:('ABSTRACTIA_'+w.numeral)).replace(/[^\w]+/g,'_');
-  cv.toBlob(function(blob){
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download='ABSTRACTIA_'+String(n).padStart(3,'0')+'_'+t+'.png';
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500); receipt('Brochure saved');
+  cv.toBlob(async function(blob){
+    if(!blob){receipt('The brochure did not come out. Try again',false);return;}
+    var r=await __abxKeep(blob,'ABSTRACTIA_'+String(n).padStart(3,'0')+'_'+t+'.png');
+    receipt(r.how==='saved'?'Brochure saved: '+r.name:r.how==='shared'?'Brochure handed to your phone':r.how==='cancelled'?'Brochure not saved':'Brochure sent to your downloads',r.how!=='cancelled');
   },'image/png');
 }
 
