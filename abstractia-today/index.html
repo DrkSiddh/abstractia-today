@@ -810,7 +810,7 @@ function mergeArchive(rows,list){
   list.forEach(function(a){
     if(!a||!Number.isInteger(a.number))return;
     if(a.hidden){by.delete(a.number);return;}
-    if(a.number>today||!/^https:\/\/(?:www\.)?abstractiaxr\.(?:art|netlify\.app)\/w\?=\d{1,3}$/.test(a.html_github_url||''))return;
+    if(a.number>openUpTo||!/^https:\/\/(?:www\.)?abstractiaxr\.(?:art|netlify\.app)\/w\?=\d{1,3}$/.test(a.html_github_url||''))return;
     // a copy in works/ made from an earlier version is out of date once the work is published again
     const c=LOCAL_COPY_VERSION[a.number];
     if(c&&a.version&&c!==a.version)delete LOCAL_COPY[a.number];
