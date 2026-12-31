@@ -485,7 +485,7 @@ body{background:var(--void)}
 <!-- ============ STAGE ============ -->
 <div id="stage">
   <iframe id="art-frame" scrolling="no" frameborder="0" allowfullscreen
-    allow="xr-spatial-tracking; fullscreen; autoplay; display-capture; camera; microphone; clipboard-write; gyroscope; accelerometer"></iframe>
+    allow="xr-spatial-tracking; fullscreen; autoplay; web-share; display-capture; camera; microphone; clipboard-write; gyroscope; accelerometer"></iframe>
 </div>
 
 <!-- ============ BACKDROP: waves and lines, and the snow ============ -->
@@ -701,10 +701,21 @@ const EMAIL_KEY='abstractia_email';
 const ENTERED_KEY='abstractia_entered';
 const HINT_KEY='abstractia_wallhint';
 
-function getDayOfYear(){
-  const n=new Date(),s=new Date(n.getFullYear(),0,0);
-  return Math.floor((n-s)/86400000);
+/* ---------- THE COUNT ----------
+   One work a day, and the numbers never start again. 2026 is volume 1: Nº 1 is January 1, Nº 365 is December 31.
+   Volume 2 opens on January 1, 2027 with Nº 366, which is also W1V2: work 1, volume 2. Each year is a volume. */
+function seriesDay(d){
+  const n=d||new Date();
+  return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2025,11,31))/86400000);
 }
+function volumeOf(n){
+  let y=2026,len;
+  while(n>(len=Math.round((Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/86400000))){n-=len;y++;}
+  return {work:n,volume:y-2025};
+}
+function volTag(n){const v=volumeOf(n);return v.volume>1?'W'+v.work+'V'+v.volume:'';}      // volume 1 keeps its plain numbers
+function dayName(n){const t=volTag(n);return 'Day '+n+(t?' · '+t:'');}
+function volNumber(work,volume){let n=work;for(let y=2026;y<2025+volume;y++)n+=Math.round((Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/86400000);return n;}
 
 // Resolve a ?w= deep link to a work number. Accepts a number (?w=45) or a
 // slug/title (?w=heartstrings), and the /w?=45 form the publish flow hands out.
@@ -721,6 +732,8 @@ function getDeepLink(){
     if(!p)return null;
     deepAsked=p;
     if(/^\d+$/.test(p))return parseInt(p,10);
+    const wv=/^w(\d{1,3})v(\d{1,2})$/i.exec(p);                 // ?w=W1V2 opens Nº 366
+    if(wv&&+wv[1]>0&&+wv[2]>0)return parseInt(deepAsked=String(volNumber(+wv[1],+wv[2])),10);
     const s=decodeURIComponent(p).toLowerCase();
     const hit=works.find(function(w){
       const slug=(w.slug||'').toLowerCase();
@@ -778,15 +791,12 @@ let currentIdx=0;
 let currentNumber=0;
 let captureSource='saved';
 let mode='stage';
-const today=getDayOfYear();
-// The series ran through 2026, one work a day. From 2027 the day count starts again but every work stays open;
-// during 2026 a work still waits for its day.
-const openUpTo=new Date().getFullYear()>2026?366:today;
+const today=seriesDay();   // a work waits for its day; every earlier one stays open
 
-document.getElementById('topDay').textContent='Day '+today;
+document.getElementById('topDay').textContent=dayName(today);
 positionDayTag();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(positionDayTag);
-document.getElementById('noWorkDay').textContent=today;
+document.getElementById('noWorkDay').textContent=dayName(today).slice(4);
 updateSavedCount();
 getUID();
 
@@ -810,7 +820,7 @@ function mergeArchive(rows,list){
   list.forEach(function(a){
     if(!a||!Number.isInteger(a.number))return;
     if(a.hidden){by.delete(a.number);return;}
-    if(a.number>openUpTo||!/^https:\/\/(?:www\.)?abstractiaxr\.(?:art|netlify\.app)\/w\?=\d{1,3}$/.test(a.html_github_url||''))return;
+    if(a.number>today||!/^https:\/\/(?:www\.)?abstractiaxr\.(?:art|netlify\.app)\/w\?=\d{1,6}$/.test(a.html_github_url||''))return;
     // a copy in works/ made from an earlier version is out of date once the work is published again
     const c=LOCAL_COPY_VERSION[a.number];
     if(c&&a.version&&c!==a.version)delete LOCAL_COPY[a.number];
@@ -828,15 +838,14 @@ async function boot(){
   const archive=archiveList();
   const copies=fetch('/works/copies.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};});
   try{
-    const r=await fetch(SB_URL+'/rest/v1/works?select=number,numeral,title,slug,html_github_url,collect_url,description,article_url,social_urls&published=eq.true&number=lte.'+openUpTo+'&order=number.asc',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
+    const r=await fetch(SB_URL+'/rest/v1/works?select=number,numeral,title,slug,html_github_url,collect_url,description,article_url,social_urls&published=eq.true&number=lte.'+today+'&order=number.asc',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
     works=await r.json();
   }catch(e){works=[];}
   if(!Array.isArray(works))works=[];
   try{const c=await copies;for(const k in c){if(/^\d+$/.test(k)&&c[k]&&c[k].file){LOCAL_COPY[+k]=String(c[k].file);if(c[k].version)LOCAL_COPY_VERSION[+k]=String(c[k].version);}}}catch(e){}
   try{works=mergeArchive(works,await archive);}catch(e){}
   works=works.map(function(w){w.html_github_url=workURL(w);return w;}).filter(function(w){return !!w.html_github_url;});
-  // oldest to newest: the numbers after today are last year's, so they come before this year's days
-  works.sort(function(a,b){return (a.number<=today)-(b.number<=today)||a.number-b.number;});
+  works.sort(function(a,b){return a.number-b.number;});   // oldest to newest
 
   buildWall();
   const wt=document.getElementById('wallToggle');
@@ -902,7 +911,7 @@ function showWork(idx,initial){
   document.getElementById('bottomhud').style.display='block';
 
   const t=(w.title&&w.title!=='TBA')?w.title:('ABSTRACTIA '+w.numeral);
-  document.getElementById('workLabel').textContent=w.numeral+' · Day '+w.number+(w.number===today?' · TODAY':'');
+  document.getElementById('workLabel').textContent=w.numeral+' · '+dayName(w.number)+(w.number===today?' · TODAY':'');
   document.getElementById('workTitle').textContent=t;
   const sub=document.getElementById('workSub');
   sub.textContent=w.description||'';
@@ -910,7 +919,7 @@ function showWork(idx,initial){
 
   renderActions(w);
   renderNav(idx);
-  document.getElementById('dayCtr').textContent=w.number+' / '+Math.min(openUpTo,365);
+  document.getElementById('dayCtr').textContent=w.number+' / '+today;
 
   if(initial && !sessionStorage.getItem(ENTERED_KEY)){showGate();}
   else{hideGate();}
@@ -1041,7 +1050,7 @@ function buildWall(){
         '<div class="tile-num">'+esc(w.numeral||String(w.number))+'</div>'+
         '<div class="tile-foot">'+
           '<div class="tile-title">'+esc(t)+'</div>'+
-          '<div class="tile-day">Day '+w.number+(w.number===today?' · TODAY':'')+'</div>'+
+          '<div class="tile-day">'+dayName(w.number)+(w.number===today?' · TODAY':'')+'</div>'+
         '</div>'+
       '</div>'+
       '<div class="tile-glint"></div>'+
@@ -1110,7 +1119,7 @@ function focusTile(i,recenter,quiet){
   const w=t.work;
   const title=(w.title&&w.title!=='TBA')?w.title:('ABSTRACTIA '+(w.numeral||w.number));
   document.getElementById('whTitle').textContent=title;
-  document.getElementById('whMeta').textContent=(w.numeral||'')+' · Day '+w.number+(w.number===today?' · TODAY':'')+' · the living archive';
+  document.getElementById('whMeta').textContent=(w.numeral||'')+' · '+dayName(w.number)+(w.number===today?' · TODAY':'')+' · the living archive';
   updateWallSaveBtn();
   if(changed&&!quiet&&mode==='wall')Snd.chime(wallVel,i);
   if(recenter){
@@ -1130,7 +1139,7 @@ function goLive(t){
   const f=document.createElement('iframe');
   f.className='tile-live';
   f.setAttribute('scrolling','no');
-  f.setAttribute('allow','xr-spatial-tracking; fullscreen; autoplay; display-capture; clipboard-write; gyroscope; accelerometer');
+  f.setAttribute('allow','xr-spatial-tracking; fullscreen; autoplay; web-share; display-capture; clipboard-write; gyroscope; accelerometer');
   f.setAttribute('frameborder','0');
   f.src=t.work.html_github_url;
   f.onload=function(){
@@ -1239,7 +1248,10 @@ function positionDayTag(){
   const logo=document.querySelector('.tb-logo'), tag=document.getElementById('topDay');
   if(!logo||!tag)return;
   const r=logo.getBoundingClientRect();
-  tag.style.left=Math.round(r.right+(window.innerWidth<=620?14:34))+'px';
+  const left=Math.round(r.right+(window.innerWidth<=620?14:34)), room=window.innerWidth-left-14;
+  tag.style.fontSize='';
+  if(tag.offsetWidth>room)tag.style.fontSize=Math.max(9,Math.floor(parseFloat(getComputedStyle(tag).fontSize)*room/tag.offsetWidth*10)/10)+'px';   // "Day 366 · W1V2" on a phone
+  tag.style.left=left+'px';
   tag.style.top=Math.round(r.top+(r.height-tag.offsetHeight)/2)+'px';
 }
 
@@ -1528,7 +1540,7 @@ function renderSavedList(){
   if(!a.length){list.innerHTML='<div class="saved-empty">Tap Save on any work to start your collection. No account, no fuss.</div>';return;}
   list.innerHTML=a.map(function(n){
     const w=works.find(function(x){return x.number===n;});
-    const t=w?((w.title&&w.title!=='TBA')?w.title:('ABSTRACTIA '+w.numeral)):('Day '+n);
+    const t=w?((w.title&&w.title!=='TBA')?w.title:('ABSTRACTIA '+w.numeral)):dayName(n);
     const num=w?w.numeral:('#'+n);
     return '<div class="saved-item"><span class="si-num">'+esc(num)+'</span><span class="si-title">'+esc(t)+'</span><button class="si-x" onclick="toggleBookmark('+n+');renderSavedList();">remove</button></div>';
   }).join('');
@@ -2173,7 +2185,7 @@ function drawBrochure(w){
   y+=30;
 
   // day bar, full bleed
-  var dayt='DAY '+n+' OF 365';
+  var dayt=volTag(n)?'DAY '+n+' · '+volTag(n):'DAY '+n+' OF 365';
   var ds=broFit(ctx,dayt,FDUNE,'',colw,70,34);
   var barH=ds+46;
   ctx.fillStyle=BRO_VOID; ctx.fillRect(0,y,BRO_W,barH);
