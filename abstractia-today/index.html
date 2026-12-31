@@ -728,6 +728,8 @@ function getDeepLink(){
     const q=new URLSearchParams(location.search);
     let p=q.get('w');
     if(p===null&&q.has(''))p=q.get('');
+    // the arcade's /w?=348 arrives here as /w?348: the redirect from abstractia.today drops the =
+    if(p===null){const bare=/^\?(\d{1,6}|w\d{1,3}v\d{1,2})=?(?:&|$)/i.exec(location.search);if(bare)p=bare[1];}
     p=String(p||'').trim();
     if(!p)return null;
     deepAsked=p;
