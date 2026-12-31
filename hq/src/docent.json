@@ -1,0 +1,114 @@
+{
+ "greet": [
+  "Welcome",
+  "Welcome to ABSTRACTIA HQ. I'm Odeca, and I'm the docent here. Every room in this building has a story, and I'll be in each one of them to tell it. Walk at any pace. Stay with whatever holds the eye. When a room opens, tap play and I'll speak. Tap again, and I'll hush. When we're ready... tap to continue."
+ ],
+ "arrive": [
+  "Arrival",
+  "Here is the drive-up. The whole exterior wears ABSTRACTIA, and it changes with the day, so the building itself tells us what's playing. We roll in under the canopy, or walk in from the garage, where the first gallery is already under the wheels. Nobody arrives at a wall. We arrive inside a wave. Head for the arches."
+ ],
+ "arches": [
+  "The Arcade",
+  "This is the Arcade. ABSTRACTIA runs up one side of each arch, over our heads, and down the other. These arches travel. Take them out of this building and they become a pop-up: a trail we walk through, or drive through, shaped to whatever ground they stand on. Same art. New address. Keep walking. The atrium is straight ahead."
+ ],
+ "atrium": [
+  "Atrium",
+  "This is the atrium, the heart of the house. Every day, one ABSTRACTIA takes over every surface in here. One day, one piece, three hundred and sixty-five of them. That's the draw. We come back because the building did not stay where we left it. Look up. Look around. Then step closer to the ring of stones, and I'll tell us what they are."
+ ],
+ "hours": [
+  "24 Hours of ABSTRACTIA",
+  "Twenty-four Hours of ABSTRACTIA is a day, told by twenty-four curators. Each stone in this ring stands for one hour, and for one unique curator, yet to be named. Each curator chooses seven pieces for their hour. The stone glowing right now is the hour we're standing in. Do we know who belongs on one of these stones? Suggest yourself, or send the invitation to somebody with the eye for it. More information follows by email."
+ ],
+ "core": [
+  "The living Node",
+  "That, turning in the centre, is a living Node of ABSTRACTIA. A Node is a complete series held inside one object, built by the artist's own hands. This one keeps the time. Read the pedestal: it carries the current hour of the Twenty-four Hours, and the matching stone lights up in the ring. When the hour turns, the light moves on to the next curator. The ring is the clock. The Node is its heart."
+ ],
+ "lab": [
+  "The Lab",
+  "THE LAB is for experimental digital creation. The desks are working desks. Residents write code, build worlds and break things here, in the open, where we can watch it happen. Every ABSTRACTIA begins this way: one artist, one file, written by hand. Look over a shoulder. In this room, that's good manners."
+ ],
+ "shop": [
+  "The Shop",
+  "Welcome to the shop. Robes, pajamas, sweats, bedsheets and curtains, all wearing ABSTRACTIA. It's a real look, especially on dancers and entertainers. Choose at the kiosk, and it ships home. We leave with our hands free, and the art follows."
+ ],
+ "also": [
+  "You May Also Like",
+  "You may also like... is the shop inside the shop. The first three frames are doors into our own galleries. TwentyX, from ArtVision, where one artist shows twenty artworks at a time. ABSTRACTIA Today, with a new piece every day. And ABSTRACTIA XR, the series in augmented reality. The other frames are empty on purpose. Companion artists arrive by proper curation, and not a minute before. Tap a frame, and step in."
+ ],
+ "ascend": [
+  "The Ascension",
+  "THE ASCENSION. The top of the house. Light on every side, and nothing to do about it but stand here. Bring a hard day up the escalators and set it down. The column in the middle climbs the way a breath does. In... and up. Take as long as it takes."
+ ],
+ "nodes": [
+  "ABSTRACTIA Nodes",
+  "This is the Node room. An ABSTRACTIA Node holds an entire series, all three hundred and sixty-five days, inside one physical object. Its companion holds Twenty-four Hours of ABSTRACTIA in full. Both are built by the artist, by hand, each in its own container and display. For institutions and serious collections. Step inside the Nodes experience, or ask about one right here."
+ ],
+ "storage": [
+  "The ABSTRACTIA Vault",
+  "This is the ABSTRACTIA Vault. It fits in the palm of a hand, and it holds all three hundred and sixty-five. It makes its own Wi-Fi. No internet. No password. Connect nearby, and the whole year opens in the browser. Behind it, three hundred and sixty-five lights, one for every day. We're inviting a storage partner to keep the archive with us: the year, and the Twenty-four Hours. Tap, and see what we're building together."
+ ],
+ "cinema": [
+  "The Library",
+  "Welcome to the library. This is where the voices live: the docent tour, the exhibition films, the episodes of Twenty-four Hours still to come, and the how and why behind all of it, told by the artist. There's a deeper view as well, the Peep Show, reserved for ABSTRACTIANs. Take a seat. Any seat."
+ ],
+ "deep": [
+  "The Deep",
+  "THE DEEP. Bring the voice down a little. Down here we pour tea, we paint, we move slowly, and we listen to music made in the room. It began with a wave. Maxximillian was once swept out to sea, and there are waves in every piece since. This is the room where the water is calm. Find a cushion."
+ ],
+ "tea": [
+  "The Tea Room",
+  "This is the ABSTRACTIA Tea Room. Tea, coconut water, and plant-based food, dispensed with care for us and for the planet. And the machines on the far wall hold something else. They serve art. Don't mind the eyes. They follow everybody."
+ ],
+ "vend": [
+  "The art machines",
+  "These are the art machines, and yes, they are looking at us. The one with the teal eyes dispenses sculpture. The one with the red eyes, by the falling water, drops a digital canvas. And the claw in the middle? The claw has its own opinion. Press, and watch it reach. Whatever comes down, hold it, turn it, look at it from every side. When minting opens, it goes from the tray to a digital wallet. Today, the machines are rehearsing. The attendants in red have seen it all before."
+ ],
+ "learn": [
+  "Learn",
+  "This is the education floor. Six screens, six short lessons. What an ABSTRACTIA is. What a token does. Why the wallet phrase stays secret. How time changes the art. How to touch it. And how a claim works. The big wall is running ABSTRACTIA three nineteen, The Pathless Travel. Take the lessons in any order, pass the quiz, and claim. Already know it all? Good. Go straight to the quiz and prove it."
+ ],
+ "l1": [
+  "It is a file with a life",
+  "Lesson one. It's a file with a life. An ABSTRACTIA is one HTML file, written by hand. A browser opens it and it draws itself, live, about sixty times a second. There is no video inside. Nothing is being played back."
+ ],
+ "l2": [
+  "The token is the title",
+  "Lesson two. The token is the title. It's a public record of who holds the piece, written to a chain such as Tezos, Ethereum or Base. The art is one thing. The record is another. They point at each other."
+ ],
+ "l3": [
+  "The key is the key",
+  "Lesson three. The key is the key. A wallet has a secret recovery phrase. Whoever has the phrase has everything in the wallet. We never type it into a site. We never send it to anybody, no matter how nicely they ask."
+ ],
+ "l4": [
+  "Time is a material",
+  "Lesson four. Time is a material. The same piece has its own light at four twenty in the morning, at eight-oh-eight, and at four twenty in the afternoon. It reads the clock wherever we're standing."
+ ],
+ "l5": [
+  "Touch is a material",
+  "Lesson five. Touch is a material too. Press W for waves. L for lines. C shifts the colour. Q is for all quiet, and B begins again. Some pieces keep a lagniappe, a small something extra for whoever stays."
+ ],
+ "l6": [
+  "How a claim works",
+  "Lesson six. How a claim works. Repeat visits earn points. The quiz earns the pass. Points and a pass, together, claim digital art from the collection. We learn it first, so we know exactly what we're holding."
+ ],
+ "windows": [
+  "Artist Windows",
+  "These are the artist windows. Behind the glass, artists in residence create live, each inside a scene built around their own style. Paint, code, sound, thread, movement. See something we want to live with? Scan the code on the glass, and buy it from the artist who just made it. When the residency ends, they leave with new art, and an audience that came for them. That's the house. Now go back to whichever room called."
+ ],
+ "raised": [
+  "RAISED",
+  "This is RAISED, the ABSTRACTIA Nodes proposal. One ABSTRACTIA is split at birth into identical septuplets, and each one is raised by a different world. The Moon. The Earth's own tremors. The market's fear and greed. The artist's heartbeat. The circle of owners. And two rooms still to be revealed. Same code. Seven homes. So who does each one become? Tap, step in, and read their faces."
+ ],
+ "wrap": [
+  "The wrapping arms",
+  "Look through the glass. Two arms, a set of gold gears, and a black and gold box. This is where an order from the shop gets wrapped, and we can stand right here and watch it happen. Paper. Ribbon. Seal. Then it ships home, and we leave with our hands free."
+ ],
+ "cabinets": [
+  "More machines",
+  "Three more cabinets, all by Maxximillian. Skelevaggio has a private machine: jewelled skulls under glass, behind a velvet rope. Superkind Toy Company runs a crystal claw. And Comedian in Transit is a pair of bananas in a clear case, with a clip on top, dressed to travel. Same artist. Different sense of humour. Tap a cabinet for a closer look."
+ ],
+ "wheels": [
+  "ABSTRACTIA on wheels",
+  "ABSTRACTIA travels. This is the version on wheels: a trailer with glass walls, a resident creating inside, claw machines down the side, and a wall of art under the string lights. It pulls up, it opens, and the lot becomes a gallery. On a convention floor, it becomes a carpet of light and arches we walk through. And when the day has been long, there are hammocks. Lie back, put on the headset, and stay a while."
+ ]
+}
